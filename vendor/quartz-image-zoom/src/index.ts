@@ -12,6 +12,20 @@ export const ImageZoom: QuartzTransformerPlugin = () => {
             visit(tree, "element", (node: any) => {
               if (node.tagName !== "img" || !node.properties?.src) return
 
+              // Obsidian also writes remote images as standard Markdown, for
+              // example `![diagram|600](https://example.com/diagram.png)`.
+              // Markdown treats the whole value as alt text, so convert the
+              // trailing size into real image attributes before rendering.
+              const alt = node.properties.alt
+              if (typeof alt === "string") {
+                const size = /^(.*)\|(\d+)(?:x(\d+))?$/.exec(alt.trim())
+                if (size) {
+                  node.properties.alt = size[1].trim()
+                  node.properties.width = size[2]
+                  if (size[3]) node.properties.height = size[3]
+                }
+              }
+
               // Tag the image and nothing else. Deliberately no data-src copy of
               // the path: this transformer runs before CrawlLinks resolves image
               // paths, so any copy taken here is stale. The client reads img.src,

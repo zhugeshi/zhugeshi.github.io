@@ -19,7 +19,12 @@ const tree = {
       type: "element",
       tagName: "p",
       properties: {},
-      children: [img({ src: "/img/a.png", alt: "A" }), img({ alt: "no src" })],
+      children: [
+        img({ src: "/img/a.png", alt: "A" }),
+        img({ src: "/img/b.png", alt: "Diagram|600" }),
+        img({ src: "/img/c.png", alt: "|320x180" }),
+        img({ alt: "no src" }),
+      ],
     },
   ],
 }
@@ -27,7 +32,7 @@ const tree = {
 const transform = ImageZoom().htmlPlugins()[0]()
 transform(tree, {})
 
-const [tagged, untouched] = tree.children[0].children
+const [tagged, widthSized, boxSized, untouched] = tree.children[0].children
 
 // The img is tagged in place — no wrapper element, so the surrounding markup
 // and any layout depending on it are left exactly as authored.
@@ -35,6 +40,15 @@ assert.equal(tagged.tagName, "img")
 assert.deepEqual(tagged.properties.className, ["lightbox-image"])
 assert.equal(tagged.properties.loading, "lazy")
 assert.equal(tagged.properties.src, "/img/a.png", "src must be left for CrawlLinks to resolve")
+
+// Obsidian's size suffix in standard Markdown alt text becomes real HTML
+// dimensions, while the visible alt text no longer contains the suffix.
+assert.equal(widthSized.properties.alt, "Diagram")
+assert.equal(widthSized.properties.width, "600")
+assert.equal(widthSized.properties.height, undefined)
+assert.equal(boxSized.properties.alt, "")
+assert.equal(boxSized.properties.width, "320")
+assert.equal(boxSized.properties.height, "180")
 
 // Must NOT copy src/alt: this runs before CrawlLinks resolves image paths, so a
 // copy is stale and the lightbox opens a broken image. The client uses img.src.

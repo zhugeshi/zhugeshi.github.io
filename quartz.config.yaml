@@ -57,7 +57,7 @@ plugins:
     options:
       theme:
         light: github-light
-        dark: github-dark
+        dark: dark-plus
       keepBackground: false
     order: 20
   - source: "@quartz-community/obsidian-flavored-markdown"
@@ -287,7 +287,7 @@ plugins:
   - source: "@local/quartz-image-zoom"
     enabled: true
     options: {}
-    order: 50
+    order: 1000
   - source: "@local/recent-git-activity"
     enabled: true
     options:

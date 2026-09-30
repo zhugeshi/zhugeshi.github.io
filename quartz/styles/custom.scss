@@ -1,7 +1,6 @@
 @use "./variables.scss" as *;
 
 // put your custom CSS here!
-
 // Keep the Reader Mode page background and both sidebars in one hover state.
 @media all and (min-width: 1200px) {
   :root[reader-mode="on"] body[data-slug] #quartz-root.page {
@@ -94,9 +93,19 @@ pre code {
 
 pre,
 pre code {
-  font-family: "Maple Mono NF CN", "JetBrains Mono", monospace;
+  font-family:  "JetBrains Mono", "Maple Mono NF CN", monospace;
   font-weight: 350;
   font-synthesis: none;
+}
+
+// quartz-themes maps classified tokens to its own --code-* palette.
+// Keep Shiki's configured light/dark theme colors authoritative instead.
+code[data-theme*=" "] span {
+  color: var(--shiki-light) !important;
+}
+
+:root[saved-theme="dark"] code[data-theme*=" "] span {
+  color: var(--shiki-dark) !important;
 }
 
 // Homepage styles

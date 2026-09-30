@@ -207,6 +207,15 @@ var ImageZoom = () => {
           return (tree, _file) => {
             visit(tree, "element", (node) => {
               if (node.tagName !== "img" || !node.properties?.src) return;
+              const alt = node.properties.alt;
+              if (typeof alt === "string") {
+                const size = /^(.*)\|(\d+)(?:x(\d+))?$/.exec(alt.trim());
+                if (size) {
+                  node.properties.alt = size[1].trim();
+                  node.properties.width = size[2];
+                  if (size[3]) node.properties.height = size[3];
+                }
+              }
               node.properties.className = (node.properties.className || []).concat([
                 "lightbox-image"
               ]);
@@ -423,8 +432,8 @@ dialog.lightbox img {
     }
   };
 };
-var src_default = ImageZoom;
+var index_default = ImageZoom;
 
-export { ImageZoom, src_default as default };
+export { ImageZoom, index_default as default };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

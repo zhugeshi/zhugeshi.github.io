@@ -104,7 +104,7 @@ blutter一下，直接丢反汇编给gemini3pro，ai脚本没写就出了DASCTF{
 
 不过就是一个异或也简单
 
-![image.png](https://cloud-map-bed-1351541725.cos.ap-nanjing.myqcloud.com/pic/20251209144249.png)
+![image.png|393](https://cloud-map-bed-1351541725.cos.ap-nanjing.myqcloud.com/pic/20251209144249.png)
 
 # Login
 
@@ -114,4 +114,4 @@ RSA的私钥硬编码在服务端里面了
 标准 PKCS#7 填充 cbc aes128
 rsa解密出key和iv然后解密passwd即可
 
-![image.png](https://cloud-map-bed-1351541725.cos.ap-nanjing.myqcloud.com/pic/20251209144334.png)
+![image.png|682](https://cloud-map-bed-1351541725.cos.ap-nanjing.myqcloud.com/pic/20251209144334.png)

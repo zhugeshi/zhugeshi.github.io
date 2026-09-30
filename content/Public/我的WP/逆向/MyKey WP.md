@@ -158,6 +158,7 @@ v6 = strcmp(out, s_2);
 在RCB_CBC中进行了加密后再base64编码后和s_2比较
 
 # 解密代码
+
 把s_2解除base64编码后解密即可
 
 让ai跑一份rc6_cbc的解密函数

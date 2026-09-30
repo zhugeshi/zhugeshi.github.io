@@ -7,6 +7,7 @@ categories:
 ---
 # hardtest
 ## 程序分析
+
 开始的时候题目中存在检测,但是通过输入0可以通过检测
 
 ```cpp
@@ -169,7 +170,9 @@ if __name__ == '__main__':
 ```
 
 # minigame
+
 ## 程序分析
+
 .wasm逆向题目,可以参考网上的一篇博客
 .wat相关题目,可以使用wbat工具进行反编译
 
@@ -178,6 +181,7 @@ if __name__ == '__main__':
 dump出data解密即可
 
 ## 解密代码
+
 ```python
 data = [
     0xFF, 0xF5, 0xF8, 0xFE, 0xE2, 0xFF, 0xF8, 0xFC, 0xA9,
