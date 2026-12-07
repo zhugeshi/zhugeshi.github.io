@@ -1,0 +1,14 @@
+{
+  "downloadedArticles": 32,
+  "requestedArticles": 34,
+  "downloadedImages": 362,
+  "failedImages": 1,
+  "failedArticles": 2,
+  "replacedReferences": 35,
+  "originalBlogUnchanged": true,
+  "archive": "D:\\blog\\quartz-local-webp.zip",
+  "archiveFiles": 1028,
+  "archiveBytes": 96980408,
+  "archiveSha256": "3ad79fbe12c5302297f565bc7b30f4dfe6b4548953298e2915be9ff0e2c5066a",
+  "entry": "D:\\blog\\quartz-local-webp\\_reference-articles\\index.html"
+}

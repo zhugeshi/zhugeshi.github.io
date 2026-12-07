@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="keywords" content="" />
+	<meta name="description" content="看雪安全社区｜一个非营利性质的技术交流平台，专注于软件与系统安全、逆向工程、漏洞研究等领域的专业讨论" />
+	<meta name="renderer" content="webkit">
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" >
+    <title>安全验证</title>
+    <style>
+    body {
+        background: #f5f5f5;
+    }
+
+    .verify-container {
+        max-width: 600px;
+        margin: 80px auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        text-align: center;
+    }
+
+    .verify-title {
+        font-size: 24px;
+        color: #333;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+
+    .verify-desc {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
+
+    .info-box {
+        background: #e6f7ff;
+        border: 1px solid #91d5ff;
+        border-radius: 4px;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 14px;
+        color: #0050b3;
+    }
+
+    .info-box.warning {
+        background: #fff7e6;
+        border-color: #ffd591;
+        color: #ad6800;
+    }
+
+    .info-box.success {
+        background: #f6ffed;
+        border-color: #b7eb8f;
+        color: #52c41a;
+    }
+
+    .thread-info {
+        background: #fafafa;
+        border: 1px solid #e8e8e8;
+        border-radius: 4px;
+        padding: 15px;
+        margin: 20px 0;
+        text-align: left;
+    }
+
+    .thread-info h3 {
+        margin: 0 0 10px 0;
+        font-size: 16px;
+        color: #333;
+    }
+
+    .thread-meta {
+        font-size: 12px;
+        color: #999;
+    }
+
+    .captcha-wrapper {
+        margin: 30px 0;
+        display: flex;
+        justify-content: center;
+    }
+
+    #captcha {
+        display: inline-block;
+    }
+
+    .btn-submit {
+        background: #1890ff;
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        padding: 12px 40px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-submit:hover {
+        background: #40a9ff;
+    }
+
+    .btn-submit:disabled {
+        background: #d9d9d9;
+        cursor: not-allowed;
+    }
+
+    .btn-submit.countdown {
+        background: #52c41a;
+    }
+
+    .btn-submit.countdown:hover {
+        background: #73d13d;
+    }
+
+    .error-msg {
+        color: #ff4d4f;
+        font-size: 14px;
+        margin-top: 10px;
+        display: none;
+    }
+
+    .login-tip {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e8e8e8;
+        font-size: 14px;
+        color: #666;
+    }
+
+    .login-tip a {
+        color: #1890ff;
+        text-decoration: none;
+    }
+
+    .login-tip a:hover {
+        text-decoration: underline;
+    }
+
+    .countdown-tip {
+        margin-top: 15px;
+        color: #52c41a;
+        font-size: 14px;
+        display: none;
+    }
+    </style>
+
+</head>
+<body>
+
+<div class="verify-container">
+    <h1 class="verify-title">🔒 安全验证</h1>
+    
+    <div class="info-box" id="mainInfoBox">
+        请确认您不是机器人 开始验证
+    </div>
+    
+        <div class="info-box warning">
+        您当前未登录，每次访问该类帖子都需要验证。登录后1小时内无需重复验证！
+    </div>
+        
+    <form id="verifyForm" method="POST" action="./thread-273281-1.htm">
+        <input type="hidden" name="tid" value="273281">
+        <input type="hidden" name="NECaptchaValidate" id="NECaptchaValidate">
+        
+        <div class="captcha-wrapper">
+            <div id="captcha"></div>
+        </div>
+        
+        <button type="submit" class="btn-submit" id="submitBtn" disabled>继续访问</button>
+        <div class="countdown-tip" id="countdownTip">
+            <span id="countdownText"></span>
+        </div>
+        <div class="error-msg" id="errorMsg"></div>
+    </form>
+    
+        <div class="login-tip">
+        已有账号？<a href="./user-login.htm">立即登录</a>，验证后1小时内无需重复验证
+    </div>
+    </div>
+    
+</body>
+</html>
+<!-- 网易云盾验证码JS -->
+<script src="https://cstaticdun.126.net/load.min.js"></script>
+<script>
+var captchaIns;
+var countdownTimer = null;
+var countdownSeconds = 3;
+
+// 初始化验证码
+initNECaptcha({
+    captchaId: 'e019d55cf18348519c201a0d2f80ebfb',
+    element: '#captcha',
+    mode: 'embed',
+    width: '320px',
+    onReady: function(instance) {
+        captchaIns = instance;
+    },
+    onVerify: function(err, data) {
+        if (err) {
+            showError('验证失败，请重试');
+            document.getElementById('submitBtn').disabled = true;
+            return;
+        }
+        
+        // 验证成功
+        document.getElementById('NECaptchaValidate').value = data.validate;
+        document.getElementById('submitBtn').disabled = false;
+        hideError();
+        
+        // 更新提示信息
+        var mainInfoBox = document.getElementById('mainInfoBox');
+        mainInfoBox.className = 'info-box success';
+        mainInfoBox.textContent = '✓ 验证成功！';
+        
+        // 启动倒计时
+        startCountdown();
+    }
+}, function(instance) {
+    // 初始化成功后自动弹出验证码
+    captchaIns = instance;
+    instance.popUp();
+}, function(err) {
+    console.error('验证码加载失败', err);
+    showError('验证码加载失败，请刷新页面重试');
+});
+
+// 启动倒计时
+function startCountdown() {
+    var submitBtn = document.getElementById('submitBtn');
+    var countdownTip = document.getElementById('countdownTip');
+    var countdownText = document.getElementById('countdownText');
+    
+    // 显示倒计时提示
+    countdownTip.style.display = 'block';
+    submitBtn.className = 'btn-submit countdown';
+    
+    // 更新倒计时显示
+    function updateCountdown() {
+        submitBtn.textContent = '继续访问 (' + countdownSeconds + 's)';
+        countdownText.textContent = countdownSeconds + ' 秒后自动跳转...';
+        
+        if (countdownSeconds <= 0) {
+            clearInterval(countdownTimer);
+            submitBtn.textContent = '正在跳转...';
+            countdownText.textContent = '正在跳转...';
+            
+            // 自动提交表单
+            document.getElementById('verifyForm').submit();
+        }
+        
+        countdownSeconds--;
+    }
+    
+    // 立即执行一次
+    updateCountdown();
+    
+    // 每秒更新一次
+    countdownTimer = setInterval(updateCountdown, 1000);
+}
+
+// 表单提交验证
+document.getElementById('verifyForm').addEventListener('submit', function(e) {
+    var validate = document.getElementById('NECaptchaValidate').value;
+    
+    if (!validate) {
+        e.preventDefault();
+        showError('请先完成滑动验证');
+        if (captchaIns) {
+            captchaIns.popUp();
+        }
+        return false;
+    }
+    
+    // 如果用户手动点击，清除倒计时
+    if (countdownTimer) {
+        clearInterval(countdownTimer);
+        document.getElementById('submitBtn').textContent = '正在跳转...';
+        document.getElementById('countdownText').textContent = '正在跳转...';
+    }
+});
+
+function showError(msg) {
+    var errorMsg = document.getElementById('errorMsg');
+    errorMsg.textContent = msg;
+    errorMsg.style.display = 'block';
+}
+
+function hideError() {
+    document.getElementById('errorMsg').style.display = 'none';
+}
+</script>

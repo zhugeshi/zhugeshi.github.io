@@ -1,0 +1,62 @@
+{
+  "translatedDocuments": 6,
+  "codeAndInlineIdentifiersPreserved": true,
+  "englishOriginalsPreserved": true,
+  "noteLinksVerified": 12,
+  "archiveCrcVerified": true,
+  "originalNote": "D:\\blog\\quartz\\content\\Private\\安卓逆向\\frida 使用方法.md",
+  "chineseDirectory": "D:\\blog\\quartz\\content\\Private\\安卓逆向\\Frida中文参考",
+  "archive": "D:\\blog\\quartz-local-webp.zip",
+  "archiveFiles": 1062,
+  "archiveSha256": "8d99717d2cd1cadeff354c7dedbba691a3305fff22014041d6057b034e29584d",
+  "documents": [
+    {
+      "source": "_reference-articles/60d3eea0ac7d0a7181aa.md",
+      "translated": "_reference-articles/60d3eea0ac7d0a7181aa.zh-CN.md",
+      "title": "安装指南",
+      "characters": 2149,
+      "codeBlocksPreserved": 7,
+      "sha256": "891714e46beef644e0d7da2ac91ea21f66b593515d60f94ecf73a45b08093bf5"
+    },
+    {
+      "source": "_reference-articles/967afe6f2630a552c1e1.md",
+      "translated": "_reference-articles/967afe6f2630a552c1e1.zh-CN.md",
+      "title": "快速入门",
+      "characters": 3580,
+      "codeBlocksPreserved": 4,
+      "sha256": "9baa4f787a7b2fd2ef3bdb5419d8d403179ffd0419163607b456029b19306bc0"
+    },
+    {
+      "source": "_reference-articles/8fd4fee1b437578d0c77.md",
+      "translated": "_reference-articles/8fd4fee1b437578d0c77.zh-CN.md",
+      "title": "Android 使用教程",
+      "characters": 3036,
+      "codeBlocksPreserved": 7,
+      "sha256": "6a29eace5ba0d54ebfd05bc83896bd01c1f7b0788691b9c05a1f69579c98e68c"
+    },
+    {
+      "source": "_reference-articles/fbd2b6ba838cae338738.md",
+      "translated": "_reference-articles/fbd2b6ba838cae338738.zh-CN.md",
+      "title": "函数操作入门",
+      "characters": 8282,
+      "codeBlocksPreserved": 18,
+      "sha256": "0bfdad822b1d614ad730eefd5b0d5c96dbbb9a8dc2c3953fcbd31c67ab263933"
+    },
+    {
+      "source": "_reference-articles/938a77b7186b601279eb.md",
+      "translated": "_reference-articles/938a77b7186b601279eb.zh-CN.md",
+      "title": "脚本消息通信",
+      "characters": 3403,
+      "codeBlocksPreserved": 13,
+      "sha256": "d85826c4ac1d99fdf4227e112ec841dc9cd1dae3db5b24046181f449ef6e45ff"
+    },
+    {
+      "source": "_reference-articles/ff62626d61101f953a7c.md",
+      "translated": "_reference-articles/ff62626d61101f953a7c.zh-CN.md",
+      "title": "JavaScript API 参考",
+      "characters": 132725,
+      "codeBlocksPreserved": 47,
+      "sha256": "86fdc9439386dd14b42834775844d2cb174384a7589dd43ff97e8886dea9e6ae"
+    }
+  ]
+}

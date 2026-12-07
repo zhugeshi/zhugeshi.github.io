@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>反沙箱与虚拟化</title><meta charset="utf-8"/><link rel="preload" href="../../index-81af5f64.css" as="style"/><link rel="preload" href="../../prescript-2bfc6315.js" as="script"/><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted Grotesk:wght@400;700&amp;family=Source Sans Pro:ital,wght@0,400;0,600;1,400;1,600&amp;family=Source Sans Pro:wght@400;600&amp;display=swap"/><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin="anonymous"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="og:site_name" content="Vortex's World"/><meta property="og:title" content="反沙箱与虚拟化"/><meta property="og:type" content="website"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="反沙箱与虚拟化"/><meta name="twitter:description" content="简单介绍 通用的一些查询方式 检查用户名是否特定 GetUserNameA/W 检查计算机名称是否特定 GetComputerNameA/W 检查主机名是否特定 GetComputerNameExA/W 检查总 RAM 是否较低 GetMemoryStatusEx 直接 syscall 调用内核函数，等等。。。。 检查处理器数量是否较低 GetSystemInfo 利用内联汇编或内部函数从 PEB 中获取处理器数量 通过 KUSER_SHARED_DATA 中获取 __declspec(naked) DWORD get_number_of_processors() { __asm { ; ge..."/><meta property="og:description" content="简单介绍 通用的一些查询方式 检查用户名是否特定 GetUserNameA/W 检查计算机名称是否特定 GetComputerNameA/W 检查主机名是否特定 GetComputerNameExA/W 检查总 RAM 是否较低 GetMemoryStatusEx 直接 syscall 调用内核函数，等等。。。。 检查处理器数量是否较低 GetSystemInfo 利用内联汇编或内部函数从 PEB 中获取处理器数量 通过 KUSER_SHARED_DATA 中获取 __declspec(naked) DWORD get_number_of_processors() { __asm { ; ge..."/><meta property="og:image:alt" content="简单介绍 通用的一些查询方式 检查用户名是否特定 GetUserNameA/W 检查计算机名称是否特定 GetComputerNameA/W 检查主机名是否特定 GetComputerNameExA/W 检查总 RAM 是否较低 GetMemoryStatusEx 直接 syscall 调用内核函数，等等。。。。 检查处理器数量是否较低 GetSystemInfo 利用内联汇编或内部函数从 PEB 中获取处理器数量 通过 KUSER_SHARED_DATA 中获取 __declspec(naked) DWORD get_number_of_processors() { __asm { ; ge..."/><meta property="og:image" content="https://www.seekinthevortex.cn/static/og-image.png"/><meta property="og:image:url" content="https://www.seekinthevortex.cn/static/og-image.png"/><meta name="twitter:image" content="https://www.seekinthevortex.cn/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="www.seekinthevortex.cn"/><meta property="og:url" content="https://www.seekinthevortex.cn/public/免杀/反沙箱与虚拟化"/><meta property="twitter:url" content="https://www.seekinthevortex.cn/public/免杀/反沙箱与虚拟化"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="简单介绍 通用的一些查询方式 检查用户名是否特定 GetUserNameA/W 检查计算机名称是否特定 GetComputerNameA/W 检查主机名是否特定 GetComputerNameExA/W 检查总 RAM 是否较低 GetMemoryStatusEx 直接 syscall 调用内核函数，等等。。。。 检查处理器数量是否较低 GetSystemInfo 利用内联汇编或内部函数从 PEB 中获取处理器数量 通过 KUSER_SHARED_DATA 中获取 __declspec(naked) DWORD get_number_of_processors() { __asm { ; ge..."/><meta name="generator" content="Quartz"/><link href="../../index-81af5f64.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-735924e0.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-589c1cea.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-bbc3f7c0.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-2911f5d1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-e427079e.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-caf7c009.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-53b25b2b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-c93c6a44.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8a06014f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-77d6a441.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-6ee21cee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-1ea6ad18.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-788c9ca3.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-642859cd.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-d84a9e9b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-274a3dfe.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-94cb6c84.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-58d5ff56.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-4abc06bd.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-7262b5a7.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-a12dcaa2.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-26a99b87.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-a5c806d2.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-6bd36952.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cb4db6e0.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-2bfc6315.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(data => data.json())</script></head><body data-slug="public/免杀/反沙箱与虚拟化" data-basepath><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><div class="left sidebar"><h2 class="page-title"><a href="../..">Vortex's World</a></h2><div class="mobile-only"><div class="spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container"><div class="search-space"><input autocomplete="off" class="search-bar" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer nav-files-container" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sortFn&quot;:&quot;(a2, b2) => {\n    if (!a2.isFolder &amp;&amp; !b2.isFolder || a2.isFolder &amp;&amp; b2.isFolder) {\n      return (a2.displayName || \&quot;\&quot;).localeCompare(b2.displayName || \&quot;\&quot;, void 0, {\n        numeric: true,\n        sensitivity: \&quot;base\&quot;\n      });\n    }\n    if (!a2.isFolder &amp;&amp; b2.isFolder) {\n      return 1;\n    }\n    return -1;\n  }&quot;,&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-22" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-22" class="explorer-content" aria-expanded="false" role="group"><ul class="explorer-ul overflow" id="list-0"><li class="overflow-end"></li></ul></div><template id="template-file"><li><a href="#" class="nav-file-title tree-item-self"></a></li></template><template id="template-folder"><li><div class="folder-container nav-folder-title tree-item-self"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="folder-icon nav-folder-collapse-indicator collapse-icon"><polyline points="6 9 12 15 18 9"></polyline></svg><div><button class="folder-button"><span class="folder-title"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children"></ul></div></li></template></div></div><div class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../public/">Public</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../public/免杀/">免杀</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>反沙箱与虚拟化</a></div></nav><h1 class="article-title">反沙箱与虚拟化</h1><p show-comma="true" class="content-meta"><time datetime="2026-11-12T13:30:09.921Z">Nov 12, 2026</time><span>7 min read</span></p></div></div><article class="popover-hint"><div class="markdown-preview-view markdown-rendered"><h1 id="简单介绍">简单介绍<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#简单介绍" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<h1 id="通用的一些查询方式">通用的一些查询方式<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#通用的一些查询方式" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<ol>
+<li>检查用户名是否特定
+<ul>
+<li>GetUserNameA/W</li>
+</ul>
+</li>
+<li>检查计算机名称是否特定
+<ul>
+<li>GetComputerNameA/W</li>
+</ul>
+</li>
+<li>检查主机名是否特定
+<ul>
+<li>GetComputerNameExA/W</li>
+</ul>
+</li>
+<li>检查总 RAM 是否较低
+<ul>
+<li>GetMemoryStatusEx</li>
+<li>直接 syscall 调用内核函数，等等。。。。</li>
+</ul>
+</li>
+<li>检查处理器数量是否较低
+<ul>
+<li>GetSystemInfo</li>
+<li>利用内联汇编或内部函数从 PEB 中获取处理器数量</li>
+<li>通过 KUSER_SHARED_DATA 中获取</li>
+</ul>
+</li>
+</ol>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light dark-plus"><code data-language="c" data-theme="github-light dark-plus" style="display:grid;"><span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">__declspec</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(naked)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">DWORD </span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">get_number_of_processors</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">() {</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">	__asm {</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">		; get pointer to Process Environment </span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">Block</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="function"> (PEB)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">		mov eax, fs:</span><span style="--shiki-light:#D73A49;--shiki-dark:#B5CEA8;" data-token-type="keyword">0x</span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">30</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">		; read the field containing target number</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">		mov eax, [eax </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">+</span><span style="--shiki-light:#D73A49;--shiki-dark:#B5CEA8;" data-token-type="keyword"> 0x</span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">64</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">]</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">		; </span><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">return</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;"> from function</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">		retn</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">	}</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">}</span></span></code></pre></figure>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light dark-plus"><code data-language="c" data-theme="github-light dark-plus" style="display:grid;"><span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">__declspec</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(naked)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    DWORD </span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">get_number_of_active_processors</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">() {</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    __asm {</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">        mov eax, </span><span style="--shiki-light:#D73A49;--shiki-dark:#B5CEA8;" data-token-type="keyword">0x</span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">7ffe0000</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">  ; KUSER_SHARED_DATA structure fixed address</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">        mov eax, byte ptr [eax</span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">+</span><span style="--shiki-light:#D73A49;--shiki-dark:#B5CEA8;" data-token-type="operator">0x</span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">3c0</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">] ; checking ActiveProcessorCount</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">        retn  ; </span><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">return</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;"> from function</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    }</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">}</span></span></code></pre></figure>
+<ol>
+<li>检查硬盘驱动器大小和可用空间是否较小</li>
+<li>检查系统正常运行时间是否较短</li>
+</ol>
+<h1 id="通过文件系统检测">通过文件系统检测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#通过文件系统检测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<h2 id="检查特定文件是否存在">检查特定文件是否存在<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#检查特定文件是否存在" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>可以先通过编写一些获取信息的程序上传到云沙箱或者虚拟设备获取特征，根据这些特征编写对应的应对脚本。或者参考已经披露出来的一些沙箱的特征，针对性的编写对抗代码。</p>
+<p>比如说我们用现在的主流沙箱微步云为例：</p>
+<ol>
+<li>编写一个载荷，获取关键文件信息和硬件信息。</li>
+<li>上传到云沙箱中，通过截图反馈获得沙箱的一些信息</li>
+<li>在我们的载荷中添加对这些关键信息的检测，从而绕过这些检测。</li>
+</ol>
+<p><img src="../.././../_local-images/e9ee82e06da1882b38af6734.webp" alt="image.png" width="975" class="lightbox-image" loading="lazy"/></p>
+<h2 id="检查特定目录是否存在">检查特定目录是否存在<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#检查特定目录是否存在" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="cpp" data-theme="github-light dark-plus"><code data-language="cpp" data-theme="github-light dark-plus" style="display:grid;"><span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#4EC9B0;" data-token-type="property">BOOL</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> is_DirectoryExists</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#4EC9B0;" data-token-type="property">TCHAR</span><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="keyword">*</span><span style="--shiki-light:#E36209;--shiki-dark:#9CDCFE;" data-token-type="important"> szPath</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">{</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    DWORD dwAttrib </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> GetFileAttributes</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(szPath);</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> (dwAttrib </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">!=</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> INVALID_FILE_ATTRIBUTES) </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">&amp;&amp;</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> (dwAttrib </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">&amp;</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> FILE_ATTRIBUTE_DIRECTORY);</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">}</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A9955;" data-token-type="comment">/*</span></span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A9955;" data-token-type="comment">Check against VMware blacklisted directory</span></span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A9955;" data-token-type="comment">*/</span></span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#4EC9B0;" data-token-type="property">BOOL</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> vmware_dir</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">()</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">{</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="normal">    TCHAR </span><span style="--shiki-light:#24292E;--shiki-dark:#9CDCFE;" data-token-type="normal">szProgramFile</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="normal">[MAX_PATH];</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="normal">    TCHAR </span><span style="--shiki-light:#24292E;--shiki-dark:#9CDCFE;" data-token-type="normal">szPath</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="normal">[MAX_PATH] </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> _T</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(</span><span style="--shiki-light:#032F62;--shiki-dark:#CE9178;" data-token-type="string">&quot;&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">);</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="normal">    TCHAR </span><span style="--shiki-light:#24292E;--shiki-dark:#9CDCFE;" data-token-type="normal">szTarget</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="normal">[MAX_PATH] </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> _T</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(</span><span style="--shiki-light:#032F62;--shiki-dark:#CE9178;" data-token-type="string">&quot;VMware</span><span style="--shiki-light:#005CC5;--shiki-dark:#D7BA7D;" data-token-type="string">\\</span><span style="--shiki-light:#032F62;--shiki-dark:#CE9178;" data-token-type="string">&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">);</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> (</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">IsWoW64</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">())</span></span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">        ExpandEnvironmentStrings</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">_T</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(</span><span style="--shiki-light:#032F62;--shiki-dark:#CE9178;" data-token-type="string">&quot;%ProgramW6432%&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">), szProgramFile, </span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">ARRAYSIZE</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(szProgramFile));</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">    else</span></span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">        SHGetSpecialFolderPath</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#569CD6;" data-token-type="value">NULL</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">, szProgramFile, CSIDL_PROGRAM_FILES, FALSE);</span></span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">    PathCombine</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(szPath, szProgramFile, szTarget);</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">    return</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> is_DirectoryExists</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(szPath);</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">}</span></span></code></pre></figure>
+<h2 id="其余的方法">其余的方法<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#其余的方法" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>检查可执行文件的完整路径是否包含特定字符串之一</li>
+<li>检查可执行文件是否从特定目录运行</li>
+<li>检查物理磁盘驱动器根目录中是否存在具有特定名称的可执行文件</li>
+</ul>
+<h1 id="通过注册表检测">通过注册表检测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#通过注册表检测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<h2 id="检查特定注册表路径是否存在">检查特定注册表路径是否存在<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#检查特定注册表路径是否存在" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="cpp" data-theme="github-light dark-plus"><code data-language="cpp" data-theme="github-light dark-plus" style="display:grid;"><span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A9955;" data-token-type="comment">/* sample of usage: see detection of VirtualBox in the table below to check registry path */</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="keyword">int</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> vbox_reg_key7</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">() {</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">    return</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> pafish_exists_regkey</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(HKEY_LOCAL_MACHINE, </span><span style="--shiki-light:#032F62;--shiki-dark:#CE9178;" data-token-type="string">&quot;HARDWARE</span><span style="--shiki-light:#005CC5;--shiki-dark:#D7BA7D;" data-token-type="string">\\</span><span style="--shiki-light:#032F62;--shiki-dark:#CE9178;" data-token-type="string">ACPI</span><span style="--shiki-light:#005CC5;--shiki-dark:#D7BA7D;" data-token-type="string">\\</span><span style="--shiki-light:#032F62;--shiki-dark:#CE9178;" data-token-type="string">FADT</span><span style="--shiki-light:#005CC5;--shiki-dark:#D7BA7D;" data-token-type="string">\\</span><span style="--shiki-light:#032F62;--shiki-dark:#CE9178;" data-token-type="string">VBOX__&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">);</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">}</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A9955;" data-token-type="comment">/* code is taken from &quot;pafish&quot; project, see references on the parent page */</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="keyword">int</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> pafish_exists_regkey</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#4EC9B0;" data-token-type="property">HKEY</span><span style="--shiki-light:#E36209;--shiki-dark:#9CDCFE;" data-token-type="important"> hKey</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">, </span><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="keyword">char</span><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="keyword"> *</span><span style="--shiki-light:#E36209;--shiki-dark:#9CDCFE;" data-token-type="important"> regkey_s</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">) {</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    HKEY regkey;</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    LONG ret;</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A9955;" data-token-type="comment">    /* regkey_s == &quot;HARDWARE\\ACPI\\FADT\\VBOX__&quot;; */</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> (</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">pafish_iswow64</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">()) {</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">        ret </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> RegOpenKeyEx</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(hKey, regkey_s, </span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">0</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">, KEY_READ </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">|</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> KEY_WOW64_64KEY, </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">&amp;</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">regkey);</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    }</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">    else</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> {</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">        ret </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> RegOpenKeyEx</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(hKey, regkey_s, </span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">0</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">, KEY_READ, </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">&amp;</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">regkey);</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    }</span></span>
+<span data-line> </span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> (ret </span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">==</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> ERROR_SUCCESS) {</span></span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">        RegCloseKey</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(regkey);</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">        return</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> TRUE;</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    }</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">    else</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">        return</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation"> FALSE;</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">}</span></span></code></pre></figure>
+<p>一些可以检测的注册表路径（但是注意访问这些特殊的注册表路径可能会被 edr 监控，在云沙箱中报毒）</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>Detect</th><th>Registry path</th><th>Details (if any)</th></tr></thead><tbody><tr><td>[general]</td><td><code>HKLM\Software\Classes\Folder\shell\sandbox</code></td><td></td></tr><tr><td>Hyper-V</td><td><code>HKLM\SOFTWARE\Microsoft\Hyper-V</code></td><td></td></tr><tr><td>Hyper-V</td><td><code>HKLM\SOFTWARE\Microsoft\VirtualMachine</code></td><td></td></tr><tr><td>Hyper-V</td><td><code>HKLM\SOFTWARE\Microsoft\Virtual Machine\Guest\Parameters</code></td><td>Usually “HostName” and “VirtualMachineName” values are read under this path</td></tr><tr><td>Hyper-V</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vmicheartbeat</code></td><td></td></tr><tr><td>Hyper-V</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vmicvss</code></td><td></td></tr><tr><td>Hyper-V</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vmicshutdown</code></td><td></td></tr><tr><td>Hyper-V</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vmicexchange</code></td><td></td></tr><tr><td>Parallels</td><td><code>HKLM\SYSTEM\CurrentControlSet\Enum\PCI\VEN_1AB8*</code></td><td>Subkey has the following structure: <code>VEN_XXXX&amp;DEV_YYYY&amp;SUBSYS_ZZZZ&amp;REV_WW</code></td></tr><tr><td>Sandboxie</td><td><code>HKLM\SYSTEM\CurrentControlSet\Services\SbieDrv</code></td><td></td></tr><tr><td>Sandboxie</td><td><code>HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Sandboxie</code></td><td></td></tr><tr><td>VirtualBox</td><td><code>HKLM\SYSTEM\CurrentControlSet\Enum\PCI\VEN_80EE*</code></td><td>Subkey has the following structure: <code>VEN_XXXX&amp;DEV_YYYY&amp;SUBSYS_ZZZZ&amp;REV_WW</code></td></tr><tr><td>VirtualBox</td><td><code>HKLM\HARDWARE\ACPI\DSDT\VBOX__</code></td><td></td></tr><tr><td>VirtualBox</td><td><code>HKLM\HARDWARE\ACPI\FADT\VBOX__</code></td><td></td></tr><tr><td>VirtualBox</td><td><code>HKLM\HARDWARE\ACPI\RSDT\VBOX__</code></td><td></td></tr><tr><td>VirtualBox</td><td><code>HKLM\SOFTWARE\Oracle\VirtualBox Guest Additions</code></td><td></td></tr><tr><td>VirtualBox</td><td><code>HKLM\SYSTEM\ControlSet001\Services\VBoxGuest</code></td><td></td></tr><tr><td>VirtualBox</td><td><code>HKLM\SYSTEM\ControlSet001\Services\VBoxMouse</code></td><td></td></tr><tr><td>VirtualBox</td><td><code>HKLM\SYSTEM\ControlSet001\Services\VBoxService</code></td><td></td></tr><tr><td>VirtualBox</td><td><code>HKLM\SYSTEM\ControlSet001\Services\VBoxSF</code></td><td></td></tr><tr><td>VirtualBox</td><td><code>HKLM\SYSTEM\ControlSet001\Services\VBoxVideo</code></td><td></td></tr><tr><td>VirtualPC</td><td><code>HKLM\SYSTEM\CurrentControlSet\Enum\PCI\VEN_5333*</code></td><td>Subkey has the following structure: <code>VEN_XXXX&amp;DEV_YYYY&amp;SUBSYS_ZZZZ&amp;REV_WW</code></td></tr><tr><td>VirtualPC</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vpcbus</code></td><td></td></tr><tr><td>VirtualPC</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vpc-s3</code></td><td></td></tr><tr><td>VirtualPC</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vpcuhub</code></td><td></td></tr><tr><td>VirtualPC</td><td><code>HKLM\SYSTEM\ControlSet001\Services\msvmmouf</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\CurrentControlSet\Enum\PCI\VEN_15AD*</code></td><td>Subkey has the following structure: <code>VEN_XXXX&amp;DEV_YYYY&amp;SUBSYS_ZZZZ&amp;REV_WW</code></td></tr><tr><td>VMware</td><td><code>HKCU\SOFTWARE\VMware, Inc.\VMware Tools</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SOFTWARE\VMware, Inc.\VMware Tools</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vmdebug</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vmmouse</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\ControlSet001\Services\VMTools</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\ControlSet001\Services\VMMEMCTL</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vmware</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vmci</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\ControlSet001\Services\vmx86</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\CurrentControlSet\Enum\IDE\CdRomNECVMWar_VMware_IDE_CD*</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\CurrentControlSet\Enum\IDE\CdRomNECVMWar_VMware_SATA_CD*</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\CurrentControlSet\Enum\IDE\DiskVMware_Virtual_IDE_Hard_Drive*</code></td><td></td></tr><tr><td>VMware</td><td><code>HKLM\SYSTEM\CurrentControlSet\Enum\IDE\DiskVMware_Virtual_SATA_Hard_Drive*</code></td><td></td></tr><tr><td>Wine</td><td><code>HKCU\SOFTWARE\Wine</code></td><td></td></tr><tr><td>Wine</td><td><code>HKLM\SOFTWARE\Wine</code></td><td></td></tr><tr><td>Xen</td><td><code>HKLM\HARDWARE\ACPI\DSDT\xen</code></td><td></td></tr><tr><td>Xen</td><td><code>HKLM\HARDWARE\ACPI\FADT\xen</code></td><td></td></tr><tr><td>Xen</td><td><code>HKLM\HARDWARE\ACPI\RSDT\xen</code></td><td></td></tr><tr><td>Xen</td><td><code>HKLM\SYSTEM\ControlSet001\Services\xenevtchn</code></td><td></td></tr><tr><td>Xen</td><td><code>HKLM\SYSTEM\ControlSet001\Services\xennet</code></td><td></td></tr><tr><td>Xen</td><td><code>HKLM\SYSTEM\ControlSet001\Services\xennet6</code></td><td></td></tr><tr><td>Xen</td><td><code>HKLM\SYSTEM\ControlSet001\Services\xensvc</code></td><td></td></tr><tr><td>Xen</td><td><code>HKLM\SYSTEM\ControlSet001\Services\xenvdb</code></td><td></td></tr></tbody></table></div>
+<h2 id="检查特定注册表项是否包含指定字符串">检查特定注册表项是否包含指定字符串<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#检查特定注册表项是否包含指定字符串" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<h1 id="通过-cpu-特征检测">通过 CPU 特征检测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#通过-cpu-特征检测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<h2 id="cpuid-检测供应商-id">CPUID 检测供应商 ID<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#cpuid-检测供应商-id" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light dark-plus"><code data-language="c" data-theme="github-light dark-plus" style="display:grid;"><span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function">__declspec</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(naked) </span><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="keyword">void</span><span style="--shiki-light:#6F42C1;--shiki-dark:#DCDCAA;" data-token-type="function"> get_cpuid_vendor</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">(</span><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="keyword">char</span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator"> *</span><span style="--shiki-light:#E36209;--shiki-dark:#9CDCFE;" data-token-type="important">vendor_id</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">) {</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">  __asm {        </span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    ; save non</span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">-</span><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="operator">volatile</span><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="keyword"> register</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    push ebx</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    </span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    ; nullify output registers</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    xor ebx, ebx</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    xor ecx, ecx</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    xor edx, edx</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    </span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    ; call cpuid with argument in EAX</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    mov eax, </span><span style="--shiki-light:#D73A49;--shiki-dark:#B5CEA8;" data-token-type="keyword">0x</span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">40000000</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    cpuid</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    </span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    ; store vendor_id ptr to destination</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    mov edi, vendor_id</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    </span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    ; move string parts to destination</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    mov eax, ebx  ; part </span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">1</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;"> of </span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">3</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;"> from EBX</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    stosd</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    mov eax, ecx  ; part </span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">2</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;"> of </span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">3</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;"> from ECX</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    stosd</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    mov eax, edx  ; part </span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">3</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;"> of </span><span style="--shiki-light:#005CC5;--shiki-dark:#B5CEA8;" data-token-type="value">3</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;"> from EDX</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    stosd</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    </span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    ; restore saved non</span><span style="--shiki-light:#D73A49;--shiki-dark:#D4D4D4;" data-token-type="operator">-</span><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="operator">volatile</span><span style="--shiki-light:#D73A49;--shiki-dark:#569CD6;" data-token-type="keyword"> register</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    pop ebx </span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    </span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">    ; </span><span style="--shiki-light:#D73A49;--shiki-dark:#C586C0;" data-token-type="keyword">return</span><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;"> from function</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;">    retn</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">  }</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#D4D4D4;" data-token-type="punctuation">}</span></span></code></pre></figure>
+<p>对应的一些厂商</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th>Detect</th><th style="text-align:right;">EAX as argument to CPUID</th><th>String</th></tr></thead><tbody><tr><td>FreeBSD HV</td><td style="text-align:right;"><code>0 x 40000000</code></td><td><code>bhyve bhyve</code></td></tr><tr><td>Hyper-V</td><td style="text-align:right;"><code>0 x 40000000</code></td><td><code>Microsoft Hv</code></td></tr><tr><td>KVM</td><td style="text-align:right;"><code>0 x 40000000</code></td><td><code>KVMKVMKVM</code></td></tr><tr><td>Parallels</td><td style="text-align:right;"><code>0 x 40000000</code></td><td><code>prl hyperv</code></td></tr><tr><td>VirtualBox</td><td style="text-align:right;"><code>0 x 40000000</code></td><td><code>VBoxVBoxVBox</code></td></tr><tr><td>VirtualPC</td><td style="text-align:right;"><code>0 x 40000000</code></td><td><code>Microsoft Hv</code></td></tr><tr><td>VMware</td><td style="text-align:right;"><code>0 x 40000000</code></td><td><code>VMwareVMware</code></td></tr><tr><td>Xen</td><td style="text-align:right;"><code>0 x 40000000</code></td><td><code>XenVMMXenVMM</code></td></tr></tbody></table></div>
+<h1 id="通过一些硬件设备检测">通过一些硬件设备检测<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#通过一些硬件设备检测" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<ul>
+<li>
+<p>检查硬盘是否有特殊名字</p>
+<ul>
+<li>一些沙箱的硬盘有特殊命名</li>
+</ul>
+</li>
+<li>
+<p>检查是否存在音频设备</p>
+</li>
+<li>
+<p>检查 CPU 温度是否可用</p>
+<ul>
+<li>通过 wmi 接口检查<br/>
+<code>wmic /namespace:\\root\WMI path MSAcpi_ThermalZoneTemperature get CurrentTemperature</code></li>
+</ul>
+</li>
+</ul>
+<h2 id="特定的网络属性">特定的网络属性<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#特定的网络属性" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<p>一些虚拟环境的厂商会给虚拟设备硬编码一些特殊的值，比如 MAC 地址或者网络适配器的名称。<br/>
+可以通过这些函数进行检测：</p>
+<ul>
+<li>GetAdaptersAddresses(AF_UNSPEC, …)</li>
+<li>GetAdaptersInfo()</li>
+</ul>
+<p><em>一些厂商可能为虚拟网卡配置的 mac 地址：</em></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="table-container"><table><thead><tr><th style="text-align:left;">Check if MAC address starts from one of the following values:</th><th style="text-align:left;"></th><th style="text-align:left;"></th></tr></thead><tbody><tr><td style="text-align:left;">Detect</td><td style="text-align:left;">MAC address starts with</td><td style="text-align:left;">Bytes</td></tr><tr><td style="text-align:left;">Parallels</td><td style="text-align:left;">00:1C:42</td><td style="text-align:left;">\x00\x1C\x42</td></tr><tr><td style="text-align:left;">VirtualBox</td><td style="text-align:left;">08:00:27</td><td style="text-align:left;">\x08\x00\x27</td></tr><tr><td style="text-align:left;">VMware</td><td style="text-align:left;">00:05:69</td><td style="text-align:left;">\x00\x05\x69</td></tr><tr><td style="text-align:left;">VMware</td><td style="text-align:left;">00:0C:29</td><td style="text-align:left;">\x00\x0C\x29</td></tr><tr><td style="text-align:left;">VMware</td><td style="text-align:left;">00:1C:14</td><td style="text-align:left;">\x00\x1C\x14</td></tr><tr><td style="text-align:left;">VMware</td><td style="text-align:left;">00:50:56</td><td style="text-align:left;">\x00\x50\x56</td></tr><tr><td style="text-align:left;">Xen</td><td style="text-align:left;">00:16:E3</td><td style="text-align:left;">\x00\x16\xE3</td></tr></tbody></table></div>
+<h1 id="hooks">HOOKS<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#hooks" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<h2 id="检查一些比较敏感的函数是否被-hook-了用户态">检查一些比较敏感的函数是否被 Hook 了（用户态）<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#检查一些比较敏感的函数是否被-hook-了用户态" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
+<ul>
+<li>
+<p>ReadFile</p>
+</li>
+<li>
+<p>DeleteFile</p>
+</li>
+<li>
+<p>CreateProcessA/W</p>
+</li>
+<li>
+<p>…</p>
+</li>
+<li>
+<p>Comparing first N bytes with \xCC - software breakpoint (int 3), not connected with hooks directly but still a suspicious behavior.</p>
+<ul>
+<li>检查是否存在调试/篡改状态，通常是调试的时候才会插入 \xCC</li>
+</ul>
+</li>
+<li>
+<p>Comparing first N bytes with \xE 9 (call) or with \xEB (jmp instruction) — typical instructions for redirecting execution.</p>
+<ul>
+<li>检查是否存在 jump 到别处的命令</li>
+</ul>
+</li>
+<li>
+<p>Checking for push/ret combo for execution redirection.</p>
+<ul>
+<li>push/ret 组合跳转</li>
+<li>比如 <code>push 0 x 12345678</code> 后再 <code>ret</code> 相当于 jump 到这个地址</li>
+</ul>
+</li>
+</ul>
+<h1 id="其他">其他<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#其他" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<ul>
+<li>
+<p>浏览器记录</p>
+<ul>
+<li>存在开源项目可以解析 chrome/edge 浏览器的 cookie，可以根据 cookie 的数量判断是否存在人类活动痕迹</li>
+</ul>
+</li>
+<li>
+<p>文件历史</p>
+</li>
+<li>
+<p>鼠标活动</p>
+<ul>
+<li>一篇关于鼠标活动向量检测分析报告 <a href="https://outpost24.com/blog/lummac2-anti-sandbox-technique-trigonometry-human-detection/" class="external external-link">LummaC2 Stealer<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a></li>
+</ul>
+</li>
+<li>
+<p>社会工程学</p>
+<ul>
+<li>弹窗诱导用户点击</li>
+<li>链接诱导</li>
+<li>…</li>
+</ul>
+</li>
+</ul>
+<h1 id="一些关于运用在-ctf-中的思路">一些关于运用在 CTF 中的思路<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#一些关于运用在-ctf-中的思路" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h1>
+<p>相比于直接检测用户的电脑环境，我们可以在逻辑中加入对指定注册表项/结构体环境/文件系统/…的检测，只有符合这些环境的用户才能成功运行程序进行下一步分析，比如今年的腾讯游戏安全竞赛初赛的赛题。</p></div></article><hr/><div class="page-footer"></div></div><div class="right sidebar"><div class="toc"><button type="button" class="toc-header" aria-controls="toc-22" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul id="list-0" class="toc-content overflow"><li class="depth-0"><a href="#简单介绍" data-for="简单介绍">简单介绍</a></li><li class="depth-0"><a href="#通用的一些查询方式" data-for="通用的一些查询方式">通用的一些查询方式</a></li><li class="depth-0"><a href="#通过文件系统检测" data-for="通过文件系统检测">通过文件系统检测</a></li><li class="depth-1"><a href="#检查特定文件是否存在" data-for="检查特定文件是否存在">检查特定文件是否存在</a></li><li class="depth-1"><a href="#检查特定目录是否存在" data-for="检查特定目录是否存在">检查特定目录是否存在</a></li><li class="depth-1"><a href="#其余的方法" data-for="其余的方法">其余的方法</a></li><li class="depth-0"><a href="#通过注册表检测" data-for="通过注册表检测">通过注册表检测</a></li><li class="depth-1"><a href="#检查特定注册表路径是否存在" data-for="检查特定注册表路径是否存在">检查特定注册表路径是否存在</a></li><li class="depth-1"><a href="#检查特定注册表项是否包含指定字符串" data-for="检查特定注册表项是否包含指定字符串">检查特定注册表项是否包含指定字符串</a></li><li class="depth-0"><a href="#通过-cpu-特征检测" data-for="通过-cpu-特征检测">通过 CPU 特征检测</a></li><li class="depth-1"><a href="#cpuid-检测供应商-id" data-for="cpuid-检测供应商-id">CPUID 检测供应商 ID</a></li><li class="depth-0"><a href="#通过一些硬件设备检测" data-for="通过一些硬件设备检测">通过一些硬件设备检测</a></li><li class="depth-1"><a href="#特定的网络属性" data-for="特定的网络属性">特定的网络属性</a></li><li class="depth-0"><a href="#hooks" data-for="hooks">HOOKS</a></li><li class="depth-1"><a href="#检查一些比较敏感的函数是否被-hook-了用户态" data-for="检查一些比较敏感的函数是否被-hook-了用户态">检查一些比较敏感的函数是否被 Hook 了（用户态）</a></li><li class="depth-0"><a href="#其他" data-for="其他">其他</a></li><li class="depth-0"><a href="#一些关于运用在-ctf-中的思路" data-for="一些关于运用在-ctf-中的思路">一些关于运用在 CTF 中的思路</a></li><li class="overflow-end"></li></ul></div></div><undefined ctx="[object Object]" fileData="[object Object]" externalResources="[object Object]" cfg="[object Object]" tree="[object Object]" allFiles="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]"></undefined></div></div></body><script src="../../static/resource-after-e13fffa1.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-baba652b.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-5eb75950.js" type="module" data-persist="true"></script><script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-81f9e0f1.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-af8c3bd4.js" type="module" data-persist="true"></script></html>

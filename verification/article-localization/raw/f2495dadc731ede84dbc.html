@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+	<!-- so meta -->
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+	<meta name="HandheldFriendly" content="True" />
+	<meta
+		name="viewport"
+		content="width=device-width, initial-scale=1, maximum-scale=5"
+	/>
+	<link
+		rel="stylesheet"
+		type="text/css"
+		href="https://fonts.font.im/css?family=Noto+Sans+SC:normal,bold,italic"
+	/>
+	<meta name="description" content="#upx #packer近期见到不少UPX魔改壳，需要走linux手脱，这里简单记录一个demo和一个实例的手脱例子 魔改实例下载地址 我脱ELF的UPX壳主要有两条路径。 第一条是常规分析，跟踪到几个特征点就能判断当前脱壳到了哪一步。如特殊的jmp点，连续的几个循环和call调用， 第二条是入口点判断，ELF的UPX壳基本会走到call _dl_start、init、fini函数，或者说这是EL">
+<meta property="og:type" content="article">
+<meta property="og:title" content="UPX ELF Linux 手动动态脱壳（含一魔改壳实例）">
+<meta property="og:url" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/index.html">
+<meta property="og:site_name" content="Air_katty">
+<meta property="og:description" content="#upx #packer近期见到不少UPX魔改壳，需要走linux手脱，这里简单记录一个demo和一个实例的手脱例子 魔改实例下载地址 我脱ELF的UPX壳主要有两条路径。 第一条是常规分析，跟踪到几个特征点就能判断当前脱壳到了哪一步。如特殊的jmp点，连续的几个循环和call调用， 第二条是入口点判断，ELF的UPX壳基本会走到call _dl_start、init、fini函数，或者说这是EL">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-10.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-11.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-12.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-13.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-14.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-15.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-16.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-17.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-18.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-19.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-20.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-21.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-22.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-23.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-24.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-25.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-26.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-27.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-28.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-29.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-30.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-31.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-32.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-33.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-34.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/1725018695340.png">
+<meta property="og:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-35.png">
+<meta property="article:published_time" content="2024-08-30T06:14:56.000Z">
+<meta property="article:modified_time" content="2024-08-30T11:52:58.000Z">
+<meta property="article:author" content="Aircat">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-10.png">    
+	<link
+		rel="shortcut icon"
+		href="/images/mimi.gif"
+	/>
+	   
+	<link
+		rel="icon"
+		type="image/png"
+		href="/images/mimi.gif"
+		sizes="192x192"
+	/>
+	   
+	<link
+		rel="apple-touch-icon"
+		sizes="180x180"
+		href="/images/mimi.gif"
+	/>
+	  
+	<!-- title -->
+	<title>UPX ELF Linux 手动动态脱壳（含一魔改壳实例）</title>
+	<!-- async scripts -->
+	<!-- Google Analytics -->
+
+ <!-- Umami Analytics -->
+
+
+	<!-- styles -->
+	
+<link rel="stylesheet" href="/css/style.css">
+
+	<!-- persian styles -->
+	
+	<!-- rss -->
+	 
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="Air_katty" type="application/atom+xml">
+</head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="Menu"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="Top" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">Home</a></li><!--
+     --><!--
+       --><li><a href="/about/">About</a></li><!--
+     --><!--
+       --><li><a href="/archives/">Writing</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/Airrcat">Projects</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        <li><a class="icon" aria-label="Previous post" href="/2024/09/26/Error-Problem-package-iptables-legacy-in-yum-install/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
+        
+        
+        <li><a class="icon" aria-label="Next post" href="/2024/08/28/hexo-g%E4%B8%8D%E7%94%9F%E6%88%90%E4%BB%BB%E4%BD%95%E6%96%87%E4%BB%B6%E7%9A%84%E9%94%99%E8%AF%AF/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="Back to top" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="Share post" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">Previous post</span>
+      <span id="i-next" class="info" style="display:none;">Next post</span>
+      <span id="i-top" class="info" style="display:none;">Back to top</span>
+      <span id="i-share" class="info" style="display:none;">Share post</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&text=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&is_video=false&description=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）&body=Check out this article: https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&name=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&t=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#demo%E6%89%8B%E8%84%B1"><span class="toc-number">1.</span> <span class="toc-text">demo手脱</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AD%94%E6%94%B9%E5%AE%9E%E4%BE%8B%E8%84%B1%E5%A3%B3"><span class="toc-number">2.</span> <span class="toc-text">魔改实例脱壳</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        UPX ELF Linux 手动动态脱壳（含一魔改壳实例）
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Aircat</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2024-08-30T06:14:56.000Z" class="dt-published" itemprop="datePublished">2024-08-30</time>
+        
+      
+    </div>
+
+
+      
+
+      
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p>#upx #packer<br>近期见到不少UPX魔改壳，需要走linux手脱，这里简单记录<strong>一个demo</strong>和<strong>一个实例</strong>的手脱例子</p>
+<p><a target="_blank" rel="noopener" href="https://github.com/Airrcat/-/blob/main/UPX%20PRO">魔改实例下载地址</a></p>
+<pre><code>我脱ELF的UPX壳主要有两条路径。
+第一条是常规分析，跟踪到几个特征点就能判断当前脱壳到了哪一步。如特殊的jmp点，连续的几个循环和call调用，
+第二条是入口点判断，ELF的UPX壳基本会走到call _dl_start、init、fini函数，或者说这是ELF程序函数头的特征，那么我们只需要调试到call _dl_start等初始化函数时，就能知道脱壳已完成了。
+上述两条思路均有在下文中体现。
+</code></pre>
+<h2 id="demo手脱"><a href="#demo手脱" class="headerlink" title="demo手脱"></a>demo手脱</h2><p>简单写一个测试程序</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span><span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"><span class="type">void</span> <span class="title function_">hello</span><span class="params">()</span>&#123;</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;here is hello!\n&quot;</span>);</span><br><span class="line">&#125;</span><br><span class="line"><span class="type">int</span> <span class="title function_">main</span><span class="params">()</span>&#123;</span><br><span class="line">        hello();</span><br><span class="line">        <span class="built_in">printf</span>(<span class="string">&quot;here is main!\n&quot;</span>);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>普通编译指令</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">gcc test.c -o <span class="built_in">test</span></span><br></pre></td></tr></table></figure>
+<p>下载upx-linux版</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">wget https://github.com/upx/upx/releases/download/v4.2.4/upx-4.2.4-amd64_linux.tar.xz</span><br><span class="line">tar -xvf upx-4.2.4-amd64_linux.tar.xz</span><br></pre></td></tr></table></figure>
+<p><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-10.png" alt="alt text"><br>这里同时测试一下-1和-9命令，对应两种压缩效果</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">./upx -1 ../test -o test_compress_faster</span><br><span class="line">./upx -9 ../test -o test_compress_better</span><br></pre></td></tr></table></figure>
+<p>ida看看<br>函数结构差别不大<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-11.png" alt="alt text"><br>无其它段，只有load段<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-12.png" alt="alt text"><br>upx的-1~-9压缩级别不影响基本的解压缩方式，这里用-9 compress better做一个手动脱壳演示。<br>首先在start处下个断点<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-13.png" alt="alt text">一路f7，单步跟入后可发现如下地方：<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-14.png" alt="alt text"><br>upx linux的特点是，其会用到不少syscall来执行sys_open、sys_mmap等函数，以此来新建段、解密并执行。就像windows shellcode的VirtualAlloc+VirtualProtect一样<br>于是一直f7我们很容易看到：<br>新建段<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-15.png" alt="alt text"><br>这里我们还可以看一下段视图（ctrl+s）<br>调用之前：<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-16.png" alt="alt text"><br>调用之后（若是没显示是ida的问题，需要run一下才能刷新段视图，但其实段已经新建了）：<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-17.png" alt="alt text"></p>
+<p>修改段属性<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-18.png" alt="alt text"><br>紧跟着的<code>jmp r13</code>会跳转到新建的debug002段<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-19.png" alt="alt text"><br>依旧f7，f7之后会遇到三个循环体，这里没什么东西可以直接跳过<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-20.png" alt="alt text"><br>这个函数的下面还有一些函数<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-21.png" alt="alt text"><br>这些是会真正进行解密操作的函数，确定这一点是根据接下来的两种分析思路：<br>①一般这种小程序的入口点都是401000，我们可以在401000下硬件读、写断点或者执行断点，再或者接下来的几个call都f8，f8之后看看401000函数有没有变化.<br>如第一个call<img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-22.png" alt="alt text"><br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-23.png" alt="alt text"><br>执行后：<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-24.png" alt="alt text"><br>可看到解密成功。<br>②UPX的linux版有一些固定的规律，比如<br>看到最底下的这一句<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-25.png" alt="alt text"><br>你一直f8到这里也差不多，总之到这里后继续跟进<br>可发现：<br>进入初始化函数了。<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-26.png" alt="alt text"><br>再一跳转<br>哟，start<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-27.png" alt="alt text"></p>
+<h2 id="魔改实例脱壳"><a href="#魔改实例脱壳" class="headerlink" title="魔改实例脱壳"></a>魔改实例脱壳</h2><p><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-28.png" alt="alt text"><br>这是一个4.01版本的魔改壳<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-29.png" alt="alt text"><br>需要注意的是，有的UPX打包的程序，其程序类型可能是DYN，ida动调时会提示：”Inputfile is a dynamic file。。。”然后不让你调试，这时候可以修改文件头信息从03-&gt;DYN改为02-&gt;EXEC<img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-30.png" alt="alt text"><br>照样开头下断点<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-31.png" alt="alt text"><br>该程序运行起来时的段信息和我们正常的不太一样，于是就不太能像前面说的，对可能的开头代码下执行断点。<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-32.png" alt="alt text"><br>按照步骤执行到此处：<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-33.png" alt="alt text"><br>熟悉的地方<br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-34.png" alt="alt text"></p>
+<p>简易脱壳</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> ida_bytes <span class="keyword">import</span> *</span><br><span class="line"><span class="keyword">from</span> ida_idc <span class="keyword">import</span> *</span><br><span class="line"><span class="keyword">from</span> ida_kernwin <span class="keyword">import</span> *</span><br><span class="line"><span class="keyword">from</span> ida_dbg <span class="keyword">import</span> *</span><br><span class="line"><span class="keyword">from</span> idaapi <span class="keyword">import</span> *</span><br><span class="line">start = <span class="number">0</span></span><br><span class="line">end = <span class="number">0x692b</span></span><br><span class="line">content = get_bytes(start, end-start)</span><br><span class="line">f = <span class="built_in">open</span>(<span class="string">&quot;unpack&quot;</span>, <span class="string">&quot;wb&quot;</span>)</span><br><span class="line">f.write(content)</span><br><span class="line">f.close()</span><br></pre></td></tr></table></figure>
+<p><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/1725018695340.png" alt="alt text"><br><img src="/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/image-35.png" alt="alt text"></p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">Home</a></li>
+        
+          <li><a href="/about/">About</a></li>
+        
+          <li><a href="/archives/">Writing</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/Airrcat">Projects</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#demo%E6%89%8B%E8%84%B1"><span class="toc-number">1.</span> <span class="toc-text">demo手脱</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%AD%94%E6%94%B9%E5%AE%9E%E4%BE%8B%E8%84%B1%E5%A3%B3"><span class="toc-number">2.</span> <span class="toc-text">魔改实例脱壳</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&text=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&is_video=false&description=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）&body=Check out this article: https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&title=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&name=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://airrcat.github.io/2024/08/30/UPX-Linux-%E6%89%8B%E5%8A%A8%E5%8A%A8%E6%80%81%E8%84%B1%E5%A3%B3%EF%BC%88%E5%90%AB%E4%B8%80%E9%AD%94%E6%94%B9%E5%A3%B3%E5%AE%9E%E4%BE%8B%EF%BC%89/&t=UPX ELF Linux 手动动态脱壳（含一魔改壳实例）"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> Menu</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> TOC</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> Share</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> Top</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2024
+    Aircat
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">Home</a></li><!--
+     --><!--
+       --><li><a href="/about/">About</a></li><!--
+     --><!--
+       --><li><a href="/archives/">Writing</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/Airrcat">Projects</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"Copy to clipboard!\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "Copied!");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>

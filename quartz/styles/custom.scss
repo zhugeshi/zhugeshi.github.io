@@ -93,9 +93,16 @@ pre code {
 
 pre,
 pre code {
-  font-family:  "JetBrains Mono", "Maple Mono NF CN", monospace;
-  font-weight: 350;
+  font-family: monospace;
+  font-weight: 300;
   font-synthesis: none;
+  text-align: left;
+}
+
+figure[data-rehype-pretty-code-figure],
+pre {
+  margin-inline: 0;
+  text-align: left;
 }
 
 // quartz-themes maps classified tokens to its own --code-* palette.
@@ -179,4 +186,8 @@ body[data-slug="index"] .home-columns section:last-child > ul:last-of-type {
   body[data-slug="index"] .home-columns section:last-child > ul:last-of-type {
     grid-template-columns: 1fr;
   }
+}
+
+pre > code >[data-line]::before {
+  display: none;
 }

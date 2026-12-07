@@ -1,0 +1,87 @@
+
+  memory range containing __FRIDA_002610__ is currently cloaked, specified as a
+  [__FRIDA_003793__](__FRIDA_003192__).
+* __FRIDA_002611__: determines how much of the given memory __FRIDA_002612__ is
+  currently visible. The provided __FRIDA_002613__ is an object with __FRIDA_002614__ and __FRIDA_002615__
+  properties – like the properties in an object returned by e.g.
+  [__FRIDA_002616__](__FRIDA_003193__). Returns an array of
+  such objects, indicating the visible parts of __FRIDA_002617__. Will return an empty
+  array if the entire range is cloaked, or __FRIDA_002618__ if it is entirely visible.
+* __FRIDA_002619__: updates the registry of cloaked resources so
+  the given file descriptor __FRIDA_002620__ becomes invisible to cloak-aware APIs.
+* __FRIDA_002621__: updates the registry of cloaked resources
+  so the given file descriptor __FRIDA_002622__ becomes visible to cloak-aware APIs.
+* __FRIDA_002623__: returns a boolean indicating whether the
+  given file descriptor __FRIDA_002624__ is currently being cloaked.
+
+__FRIDA_003363____FRIDA_003364__
+
+### Profiler
+
+Simple worst-case profiler built on top of __FRIDA_002625__.
+
+Unlike a conventional profiler, which samples call stacks at a certain
+frequency, you decide the exact functions that you’re interested in profiling.
+
+When any of those functions gets called, the profiler grabs a sample on entry,
+and another one upon return. It then subtracts the two, to compute how expensive
+the call was. If the resulting value is greater than what it’s seen previously
+for the specific function, that value becomes its new worst-case.
+
+Whenever a new worst-case has been discovered, it isn’t necessarily enough to
+know that most of the time/cycles/etc. was spent by a specific function. That
+function may only be slow with certain input arguments, for example.
+
+This is a situation where you can pass in a [__FRIDA_002626__](__FRIDA_003194__)
+callback for the specific function. Your callback should capture relevant
+context from the argument list and/or other state, and return a string that
+describes the new worst-case that was just discovered.
+
+When you later decide to call __FRIDA_002627__, you’ll find your computed
+descriptions embedded in each worst-case entry.
+
+* __FRIDA_002628__: creates a Profiler.
+
+RESULT:
+包含 __FRIDA_002610__ 的内存范围当前被隐藏，指定为
+  [__FRIDA_003793__](__FRIDA_003192__)。
+* __FRIDA_002611__: 确定给定内存 __FRIDA_002612__ 的大小
+  目前可见。提供的 __FRIDA_002613__ 是一个具有 __FRIDA_002614__ 和 __FRIDA_002615__ 的对象
+  属性 – 就像由例如返回的对象中的属性
+  [__FRIDA_002616__](__FRIDA_003193__)。返回一个数组
+  此类对象，指示 __FRIDA_002617__ 的可见部分。将返回一个空的
+  如果整个范围被隐藏，则为 __FRIDA_002618__ ，如果它完全可见，则为 __FRIDA_002618__ 。
+* __FRIDA_002619__：更新隐藏资源的注册表，以便
+  给定的文件描述符 __FRIDA_002620__ 对于 cloak 感知 API 来说变得不可见。
+* __FRIDA_002621__：更新隐藏资源的注册表
+  因此给定的文件描述符 __FRIDA_002622__ 对 cloak 感知 API 可见。
+* __FRIDA_002623__：返回一个布尔值，指示是否
+  给定的文件描述符 __FRIDA_002624__ 当前正在被隐藏。
+
+__弗里达_003363____弗里达_003364__
+
+### 分析器
+
+构建在 __FRIDA_002625__ 之上的简单最坏情况分析器。
+
+与传统的分析器不同，传统的分析器在某个特定的时间对调用堆栈进行采样
+频率，您可以决定您感兴趣的分析函数。
+
+当调用任何这些函数时，分析器会在入口处获取样本，
+以及返回时的另一份。然后将两者相减，计算出有多贵
+电话是。如果结果值大于之前看到的值
+对于特定函数，该值成为新的最坏情况。
+
+每当发现新的最坏情况时，不一定足以
+知道大多数时间/周期/等等。由特定功能花费。那
+例如，函数可能仅在使用某些输入参数时速度较慢。
+
+在这种情况下，您可以传入 [__FRIDA_002626__](__FRIDA_003194__)
+特定函数的回调。您的回调应该捕获相关的
+来自参数列表和/或其他状态的上下文，并返回一个字符串
+描述了刚刚发现的新的最坏情况。
+
+当您稍后决定调用 __FRIDA_002627__ 时，您会发现计算出的
+每个最坏情况条目中嵌入的描述。
+
+* __FRIDA_002628__：创建一个探查器。

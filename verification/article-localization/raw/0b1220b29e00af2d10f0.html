@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-cn">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />            
+    <meta http-equiv="Cache-Control" content="no-transform" />
+    <meta http-equiv="Cache-Control" content="no-siteapp" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="referrer" content="origin-when-cross-origin" />
+    <title>SM3算法流程 - 书书书书君 - 博客园</title>
+    <meta name="keywords" content="SM3,计算流程,标准规范学习" />
+    <meta name="description" content="注意：采用draw.io画的配图，插到博客园这里打开后真的好大，对不起各位看官。 ○|￣|_ 1. SM3简介 SM3算法也是一种哈希算法，中国国家密码管理局在2010年发布，其名称是SM3密码杂凑算法，密码管理局有该算法的详细说明，可以到其网站下载《GBT 32905-2016 信息安全技术 SM" />    
+    <meta property="og:description" content="注意：采用draw.io画的配图，插到博客园这里打开后真的好大，对不起各位看官。 ○|￣|_ 1. SM3简介 SM3算法也是一种哈希算法，中国国家密码管理局在2010年发布，其名称是SM3密码杂凑算法，密码管理局有该算法的详细说明，可以到其网站下载《GBT 32905-2016 信息安全技术 SM" />
+    <meta property="og:image" content="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227194622193-899324839.png" />
+    <meta property="bytedance:published_time" content="2022-12-27T20:03:00+08:00" />
+    
+    <link rel="stylesheet" href="/css/blog-common.min.css?v=6O_Ku8w_jYd3yw2BX9ElmxGv25AYbAQ-F6ZeOeZfxYc" />
+    <link id="MainCss" rel="stylesheet" href="/skins/simplememory/bundle-simplememory.min.css?v=X2uwYHAKzGGLEaiB5SRZOPRR3jYJaSqk7tr8ptQin1s" />
+    <link id="highlighter-theme-a11y-light" type="text/css" rel="stylesheet" href="/css/hljs/a11y-light.css?v=7Ci437NptsJ20PYDV1yQgfJf5M1mtLRPJe1TPRYj_M4" />
+    
+    
+    <link id="mobile-style" media="only screen and (max-width: 767px)" type="text/css" rel="stylesheet" href="/skins/SimpleMemory/bundle-simplememory-mobile.min.css?v=efOGRGI0dxQ__xm2NVyuTk32wtXIiSFGaudtlfkc2H8" />
+    
+    <link id="favicon" rel="icon" type="image/x-icon" sizes="32x32" href="https://assets.cnblogs.com/favicon_v3_3.ico" />
+    <link id="favicon_svg" rel="icon" type="image/svg+xml" href="https://assets.cnblogs.com/favicon_v3_3.svg" />
+    <link rel="apple-touch-icon" href="https://assets.cnblogs.com/apple-touch-icon.png?v=2" />
+    <link rel="canonical" href="https://www.cnblogs.com/11sgXL/p/17006282.html" />
+    <link type="application/rss+xml" rel="alternate" href="https://www.cnblogs.com/11sgXL/rss" />
+    <link type="application/rsd+xml" rel="EditURI" href="https://www.cnblogs.com/11sgXL/rsd.xml" />
+    <link type="application/wlwmanifest+xml" rel="wlwmanifest" href="https://www.cnblogs.com/11sgXL/wlwmanifest.xml" />
+    
+    <script type="application/ld&#x2B;json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      "@id": "https://www.cnblogs.com/11sgXL/p/17006282.html",
+      "headline": "SM3算法流程",
+      "description": "注意：采用draw.io画的配图，插到博客园这里打开后真的好大，对不起各位看官。 ○|￣|_ 1. SM3简介 SM3算法也是一种哈希算法，中国国家密码管理局在2010年发布，其名称是SM3密码杂凑算法，密码管理局有该算法的详细说明，可以到其网站下载《GBT 32905-2016 信息安全技术 SM",
+      "image": [
+        
+      ],
+      "author": {
+        "@type": "Person",
+        "@id": "https://www.cnblogs.com/11sgXL/",
+        "name": "书书书书君",
+        "url": "https://www.cnblogs.com/11sgXL/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://www.cnblogs.com/",
+        "name": "博客园",
+        "url": "https://www.cnblogs.com/"
+      },
+      "datePublished": "2022-12-27T20:03:00.0000000&#x2B;08:00",
+      "dateModified": "2022-12-27T20:11:00.0000000&#x2B;08:00",
+      "wordCount": "4544",
+      "isPartOf": {
+        "@type": "Blog",
+        "@id": "https://www.cnblogs.com/11sgXL/",
+        "name": "书书书书君",
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://www.cnblogs.com/",
+          "name": "博客园"
+        }
+      }
+    }
+    </script>
+
+    <script>
+        var currentBlogId = 624396;
+        var currentBlogApp = '11sgXL';
+        var isLogined = false;
+        var isBlogOwner = false;
+        window.isCorp = false;
+        window.skinName = 'SimpleMemory';
+        var visitorUserId = '';
+        window.hasCustomScript = false;
+        window.cb_enable_mathjax = true;
+        window.mathEngine = 0;
+        window.codeHighlightEngine = 1;
+        window.enableCodeLineNumber = false;
+        window.codeHighlightTheme = 'a11y-light';
+        window.darkModeCodeHighlightTheme = 'vs2015';
+        window.isDarkCodeHighlightTheme = false;
+        window.isDarkModeCodeHighlightThemeDark = true;
+        window.isDisableCodeHighlighter = false;
+        window.enableCodeThemeTypeFollowSystem = false;
+        window.enableMacStyleCodeBlock = false;        
+    </script>
+        <script>
+            window.currentPostId = 17006282;
+            window.currentPostDateAdded = '2022-12-27 20:03';
+        </script>
+    <script src="https://assets.cnblogs.com/scripts/jquery-3.3.1.min.js"></script>
+    <script src="https://cdn-www.cnblogs.com/js/blog-common.min.js?v=hR-lIKyiNnMONMoRnGahxbmGj8Nc0vI6JpCBb_gCDfs"></script>
+    
+</head>
+<body class="skin-simplememory has-navbar mathjax2">
+    <a name="top"></a>
+    <div id="top_nav" class="navbar forpc">
+        <nav id="nav_main" class="navbar-main">
+            <ul id="nav_left" class="navbar-list navbar-left">
+                <li class="navbar-branding">
+                    <a href="https://www.cnblogs.com/" title="开发者的网上家园" role="banner">
+                        <img src="//assets.cnblogs.com/logo.svg" alt="博客园logo" />
+                    </a>
+                </li>
+                <li><a href="https://cnblogs.vip/">会员</a></li>
+                <li><a href="https://cnblogs.vip/store">周边</a></li>
+                <li><a href="https://news.cnblogs.com/" onclick="countClicks('nav', 'skin-navbar-news')">新闻</a></li>
+                <li><a href="https://q.cnblogs.com/" onclick="countClicks('nav', 'skin-navbar-q')">博问</a></li>
+                <li><a href="https://ing.cnblogs.com/" onclick="countClicks('nav', 'skin-navbar-ing')">闪存</a></li>                
+                <li><a href="https://www.cnblogs.com/cmt/p/19316348">赞助商</a></li>
+                <li><a href="https://chat2db-ai.com/" target="_blank">Chat2DB</a></li>
+            </ul>
+            <ul id="nav_right" class="navbar-list navbar-right">
+                <li>
+                    <form id="zzk_search" class="navbar-search dropdown" action="https://zzk.cnblogs.com/s" method="get" role="search">
+                        <input name="w" id="zzk_search_input" placeholder="代码改变世界" type="search" tabindex="3" autocomplete="off" />
+                        <button id="zzk_search_button" onclick="window.navbarSearchManager.triggerActiveOption()">
+                            <img id="search_icon" class="focus-hidden" src="//assets.cnblogs.com/icons/search.svg" alt="搜索" />
+                            <img class="hidden focus-visible" src="//assets.cnblogs.com/icons/enter.svg" alt="搜索" />
+                        </button>
+                        <ul id="navbar_search_options" class="dropdown-menu quick-search-menu">
+                            <li tabindex="0" class="active" onclick="zzkSearch(event, document.getElementById('zzk_search_input').value)">
+                                <div class="keyword-wrapper">
+                                    <img src="//assets.cnblogs.com/icons/search.svg" alt="搜索" />
+                                    <div class="keyword"></div>
+                                </div>
+                                <span class="search-area">所有博客</span>
+                            </li>
+                                    <li tabindex="1" onclick="zzkBlogSearch(event, '11sgXL', document.getElementById('zzk_search_input').value)">
+                                        <div class="keyword-wrapper">
+                                            <img src="//assets.cnblogs.com/icons/search.svg" alt="搜索" />
+                                            <div class="keyword"></div>
+                                        </div>
+                                        <span class="search-area">当前博客</span>
+                                    </li>
+                        </ul>
+                    </form>
+                </li>
+                <li id="navbar_login_status" class="navbar-list">
+                    <a class="navbar-user-info navbar-blog" href="https://i.cnblogs.com/EditPosts.aspx?opt=1" alt="写随笔" title="写随笔">
+                        <img id="new_post_icon" class="navbar-icon" src="//assets.cnblogs.com/icons/newpost.svg" alt="写随笔" />
+                    </a>
+                    <a id="navblog-myblog-icon" class="navbar-user-info navbar-blog" href="https://www.cnblogs.com/my" alt="我的博客" title="我的博客">
+                        <img id="myblog_icon" class="navbar-icon" src="//assets.cnblogs.com/icons/myblog.svg" alt="我的博客" />
+                    </a>
+                    <a class="navbar-user-info navbar-message navbar-icon-wrapper" href="https://msg.cnblogs.com/" alt="短消息" title="短消息">
+                        <img id="msg_icon" class="navbar-icon" src="//assets.cnblogs.com/icons/message.svg" alt="短消息" />
+                        <span id="msg_count" style="display: none"></span>
+                    </a>
+                    <a id="navbar_lite_mode_indicator" data-current-page="blog" style="display: none" href="javascript:void(0)" alt="简洁模式" title="简洁模式启用，您在访问他人博客时会使用简洁款皮肤展示">
+                        <img class="navbar-icon" src="//assets.cnblogs.com/icons/lite-mode-on.svg" alt="简洁模式" />
+                    </a>
+                    <div id="user_info" class="navbar-user-info dropdown">
+                        <a class="dropdown-button" href="https://home.cnblogs.com/">
+                            <img id="user_icon" class="navbar-avatar" src="//assets.cnblogs.com/icons/avatar-default.svg" alt="用户头像" />
+                        </a>
+                        <div class="dropdown-menu">
+                            <a id="navblog-myblog-text" href="https://www.cnblogs.com/my">我的博客</a>
+                            <a href="https://home.cnblogs.com/">我的园子</a>
+                            <a href="https://account.cnblogs.com/settings/account">账号设置</a>
+                            <a href="https://vip.cnblogs.com/my">会员中心</a>
+                            <a href="javascript:void(0)" id="navbar_lite_mode_toggle" title="简洁模式会使用简洁款皮肤显示所有博客">
+    简洁模式 <span id="navbar_lite_mode_spinner" class="hide">...</span>
+</a>
+
+                            <a href="javascript:void(0)" onclick="account.logout();">退出登录</a>
+                        </div>
+                    </div>
+                    <a class="navbar-anonymous" href="https://account.cnblogs.com/signup">注册</a>
+                    <a class="navbar-anonymous" href="javascript:void(0);" onclick="account.login()">登录</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <div id="page_begin_html">
+        
+<style>#back-top { position: fixed; bottom: 10px; right: 8px; z-index: 99 }
+#back-top span { width: 70px; height: 140px; display: block; background: url("https://images.cnblogs.com/cnblogs_com/11sgXL/1847753/o_200915023839up.gif") center no-repeat }
+#back-top a { outline: none }</style>
+
+<p id="back-top" style="display: none"><a rel="nofollow noopener"  href="#top"><span></span></a></p>
+
+
+    </div>
+
+    <div id="home">
+<div id="header">
+	<div id="blogTitle">
+        <a id="lnkBlogLogo" href="https://www.cnblogs.com/11sgXL/"><img id="blogLogo" src="/skins/custom/images/logo.gif" alt="返回主页" /></a>		
+		
+
+<h1><a id="Header1_HeaderTitle" class="headermaintitle HeaderMainTitle" href="https://www.cnblogs.com/11sgXL">书书书书君</a>
+</h1>
+<h2>All or Nothing.</h2>
+
+
+
+
+		
+	</div>
+	<div id="navigator">
+		
+<ul id="navList">
+<li><a id="blog_nav_sitehome" class="menu" href="https://www.cnblogs.com/">
+博客园</a>
+</li>
+<li>
+<a id="blog_nav_myhome" class="menu" href="https://www.cnblogs.com/11sgXL/">
+首页</a>
+</li>
+<li>
+
+<a id="blog_nav_newpost" class="menu" href="https://i.cnblogs.com/EditPosts.aspx?opt=1">
+新随笔</a>
+</li>
+<li>
+<a id="blog_nav_contact" class="menu" href="https://msg.cnblogs.com/send/%E4%B9%A6%E4%B9%A6%E4%B9%A6%E4%B9%A6%E5%90%9B">
+联系</a></li>
+<li>
+
+<!--<partial name="./Shared/_XmlLink.cshtml" model="Model" /></li>--></li>
+<li>
+<a id="blog_nav_admin" class="menu" href="https://i.cnblogs.com/">
+管理</a>
+</li>
+</ul>
+
+
+		<div class="blogStats">
+			<div id="blog_stats_place_holder"><script>loadBlogStats();</script></div>
+		</div>
+	</div>
+</div>
+<div id="main">
+	<div id="mainContent">
+	<div class="forFlow">
+		<div id="post_detail">
+    
+    <div id="topics">
+        <div class="post">
+            <h1 class = "postTitle">
+                <a id="cb_post_title_url" class="postTitle2 vertical-middle" href="https://www.cnblogs.com/11sgXL/p/17006282.html" title="发布于 2022-12-27 20:03">
+    
+
+    <span role="heading" aria-level="2">SM3算法流程</span>
+    
+
+</a>
+
+            </h1>
+            <div class="clear"></div>
+            <div class="postBody">
+                    <div id="cnblogs_post_description" style="display: none">
+        
+        学习《GBT 32905-2016 信息安全技术 SM3密码杂凑算法》的流程记录。
+    </div>
+<div id="cnblogs_post_body" class="blogpost-body cnblogs-markdown">
+<p></p><div class="toc"><div class="toc-container-header">目录</div><ul><li><a href="#1-sm3简介" rel="noopener nofollow">1. SM3简介</a></li><li><a href="#2-相关符号和函数" rel="noopener nofollow">2. 相关符号和函数</a><ul><li><a href="#21-一些符号定义" rel="noopener nofollow">2.1 一些符号定义</a></li><li><a href="#22-一些固定值和函数" rel="noopener nofollow">2.2 一些固定值和函数</a></li></ul></li><li><a href="#3-算法流程" rel="noopener nofollow">3. 算法流程</a><ul><li><a href="#31-填充" rel="noopener nofollow">3.1 填充</a></li><li><a href="#32-分组" rel="noopener nofollow">3.2 分组</a></li><li><a href="#33-迭代压缩" rel="noopener nofollow">3.3 迭代压缩</a><ul><li><a href="#331-消息扩展" rel="noopener nofollow">3.3.1 消息扩展</a></li><li><a href="#332-压缩函数" rel="noopener nofollow">3.3.2 压缩函数</a></li><li><a href="#333-杂凑值结果" rel="noopener nofollow">3.3.3 杂凑值结果</a></li></ul></li></ul></li></ul></div><p></p>
+<p>注意：采用draw.io画的配图，插到博客园这里打开后真的好大，对不起各位看官。 ○|￣|_</p>
+<h1 id="1-sm3简介">1. SM3简介</h1>
+<p>SM3算法也是一种哈希算法，中国国家密码管理局在2010年发布，其名称是SM3密码杂凑算法，密码管理局有该算法的详细说明，可以到其网站下载《GBT 32905-2016 信息安全技术 SM3密码杂凑算法》和《GMT 0004-2012 SM3密码杂凑算法》。</p>
+<ol>
+<li>
+<p>算法的本质给任意长度的数据(<span class="math inline">\(l\le 2^{64}\)</span>)经过填充、迭代压缩后，生成固定长度的杂凑值,这个固定长度就是256比特。</p>
+</li>
+<li>
+<p>处理过程：</p>
+<ul>
+<li>第一步：<strong>填充</strong>。使填充后的数据的长度是512的整数倍。在数据的末尾上加一个1；然后把原始数据的长度用64比特表示，放在最后面；再看看现在的数据的长度值离512的整数还差多少个，差多少个就填多少个0在加的这个1和64比特的长度之间。</li>
+<li>第二步：<strong>分组</strong>。把填充后的信息按照512比特一个分组进行分组。如果分成了n组，就是<span class="math inline">\(B^0,B^1,\dots,B^{n-1}\)</span>个分组。</li>
+<li>第三步：<strong>迭代压缩</strong>。对每一个分组都进行消息扩展，再借助寄存器得到最后的杂凑值（哈希值）。迭代压缩这里有很多中间变量和寄存器的操作，具体还是看一下算法。</li>
+</ul>
+</li>
+</ol>
+  <img width="80%" data-src="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227194622193-899324839.png" class="lazyload">
+<hr>
+<p>分组的目的是为了把填充后的消息<span class="math inline">\(m^{'}\)</span>能拆成512比特，在对每个512比特分别进行扩展和迭代压缩。</p>
+<p>前一个分组的结果会参与下一个分组的迭代压缩计算。</p>
+<p>经过一连串的迭代计算后，最终寄存器中的结果为SM3算法处理得到的杂凑值。</p>
+<h1 id="2-相关符号和函数">2. 相关符号和函数</h1>
+<h2 id="21-一些符号定义">2.1 一些符号定义</h2>
+<table>
+<thead>
+<tr>
+<th>mod</th>
+<th>模运算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(\land\)</span></td>
+<td>32比特与运算</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\vee\)</span></td>
+<td>32比特或运算</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\neg\)</span></td>
+<td>32比特非运算</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\oplus\)</span></td>
+<td>32比特异或运算<br>（由于输入法打不出这个符号，因此下面的配图里用<span class="math inline">\(xor\)</span>代替了）</td>
+</tr>
+<tr>
+<td><span class="math inline">\(+\)</span></td>
+<td><span class="math inline">\(mod2^{23}\)</span>算数加运算</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\lll k\)</span></td>
+<td>循环左移k比特运算</td>
+</tr>
+<tr>
+<td><span class="math inline">\(\leftarrow\)</span></td>
+<td>左向赋值运算符</td>
+</tr>
+</tbody>
+</table>
+<h2 id="22-一些固定值和函数">2.2 一些固定值和函数</h2>
+<p>初始值：</p>
+<p><span class="math inline">\(IV = 7380166f\ 4914b2b9\ 172442d7\ da8a0600\ a96f30bc\ 163138aa\ e38dee4d\ b0fb0e4e\)</span></p>
+<br>
+<p>常量：</p>
+<p><span class="math inline">\(T_j=\begin{cases} 79cc4519 &amp; 0 \le j\le 15 \\ 7a879d8a &amp; 16 \le j \le 63 \end{cases}\)</span></p>
+<br>
+<p>布尔函数：</p>
+<p><span class="math inline">\(FF_j(X,Y,Z)=\begin{cases}X\oplus Y\oplus Z &amp; 0\le j\le 15 \\ (X\land Y)\vee (X\land Z)\vee (Y\land Z) &amp; 16\le  j \le 63\end{cases}\)</span></p>
+<p><span class="math inline">\(GG_j(X,Y,Z)=\begin{cases}X\oplus Y\oplus Z &amp; 0\le j\le 15 \\ (X\land Y)\vee (\neg X\land Z) &amp; 16\le  j \le 63\end{cases}\)</span></p>
+<p>式中<span class="math inline">\(X,Y,Z\)</span>为字。</p>
+<br>
+<p>置换函数：</p>
+<p><span class="math inline">\(P_0(X) = X\oplus (X\lll 9)\oplus (X\lll 17)\)</span></p>
+<p><span class="math inline">\(P_1(X) = X\oplus (X\lll 15)\oplus (X\lll 23)\)</span></p>
+<p>式中<span class="math inline">\(X\)</span>为字。</p>
+<h1 id="3-算法流程">3. 算法流程</h1>
+<h2 id="31-填充">3.1 填充</h2>
+<blockquote>
+<p>假设消息<span class="math inline">\(m\)</span>的长度为l比特。</p>
+<p>首先将比特“1”添加到消息的末尾，再添加k个"0",k是满足<span class="math inline">\(l+1+k\equiv 448 mod 512\)</span>的最小非负整数。</p>
+<p>然后再添加一个64位比特串，该比特串是长度<span class="math inline">\(l\)</span>的二进制表示。</p>
+<p>填充后的消息<span class="math inline">\(m^{'}\)</span>的比特长度为512的倍数。</p>
+</blockquote>
+<img width="60%" data-src="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227194948106-1133579920.png" class="lazyload">
+<h2 id="32-分组">3.2 分组</h2>
+<blockquote>
+<p>将填充后的消息<span class="math inline">\(m^{'}\)</span>按512比特进行分组：<span class="math inline">\(m'=B^{0}B^{1}\dots B^{n-1},n=(l+k+65)/512\)</span></p>
+</blockquote>
+<img width="60%" data-src="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227195305681-2143783050.png" class="lazyload">
+<h2 id="33-迭代压缩">3.3 迭代压缩</h2>
+<h3 id="331-消息扩展">3.3.1 消息扩展</h3>
+<blockquote>
+<p>将消息分组<span class="math inline">\(B^{i}\)</span>按以下方法扩展生成132个字<span class="math inline">\(W_0,W_1,\dots,W_{67},W_0^{'},W_1^{'},\dots，W_{63}^{'}\)</span>。</p>
+<p>每一个分组<span class="math inline">\(B^i\)</span>都需要扩展成这么多的字，每一个结果都会作为压缩函数的中间参数参与迭代计算。</p>
+</blockquote>
+<blockquote>
+<p>a) 将消息分组<span class="math inline">\(B^i\)</span>划分为16个字<span class="math inline">\(W_0,W_1,\dots,W_{15}\)</span>；</p>
+<p>b) FOR j=16 TO 67</p>
+<p>​		<span class="math inline">\(W_j \leftarrow P_1 (W_{j-16}\oplus W_{j-9}\oplus (W_{j-3}\lll 15))\oplus(W_{j-13}\lll 7)\oplus W_{j-6}\)</span></p>
+<p>ENDFOR</p>
+<p>c) FOR j=0 TO 63</p>
+<p>​		<span class="math inline">\(W_j^{'}=W_j \oplus W_{j+4}\)</span></p>
+<p>ENDFOR</p>
+</blockquote>
+<img width="80%" data-src="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227195402361-176209699.png" class="lazyload">
+<img width="80%" data-src="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227195507377-1794527028.png" class="lazyload">
+<br>
+<br>
+<img width="60%" data-src="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227195533829-1623174521.png" class="lazyload">
+<br>
+<br>
+<img width="80%" data-src="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227195555744-1343886583.png" class="lazyload">
+<h3 id="332-压缩函数">3.3.2 压缩函数</h3>
+<blockquote>
+<p>令A,B,C,D,E,F,G,H为字寄存器，SS1, SS2, TT1, TT2为中间变量，压缩函数<span class="math inline">\(V^{i+1}=CF(V^{(i)},B^{(i)}),0\le i\le n-1\)</span></p>
+<p>计算过程如下：</p>
+<p><span class="math inline">\(ABCDEFGH \leftarrow V^{(i)}\)</span></p>
+<p>FOR j=0 TO 63</p>
+<p>​	$SS1 \leftarrow ((A\lll 12)+E+(T_j \lll j)) \lll 7 $</p>
+<p>​	<span class="math inline">\(SS2 \leftarrow SS1 \oplus (A\lll 12)\)</span></p>
+<p>​	<span class="math inline">\(TT1 \leftarrow FF_j (A,B,C)+D+SS2+W_j^{'}\)</span></p>
+<p>​	<span class="math inline">\(TT2 \leftarrow (E,F,G)+H+SS1+W_j\)</span></p>
+<p>​	<span class="math inline">\(D \leftarrow C\)</span></p>
+<p>​	<span class="math inline">\(C \leftarrow B\lll 9\)</span></p>
+<p>​	<span class="math inline">\(B \leftarrow A\)</span></p>
+<p>​	<span class="math inline">\(A \leftarrow TT1\)</span></p>
+<p>​	<span class="math inline">\(H \leftarrow G\)</span></p>
+<p>​	<span class="math inline">\(G \leftarrow F \lll 19\)</span></p>
+<p>​	<span class="math inline">\(F \leftarrow E\)</span></p>
+<p>​	<span class="math inline">\(E \leftarrow P_0(TT2)\)</span></p>
+<p>ENDFOR</p>
+<p><span class="math inline">\(V^{i+1} \leftarrow ABCDEFGH \oplus V^{(i)}\)</span></p>
+<p>其中，字的存储为大端（big-endian）格式。</p>
+</blockquote>
+<img width="80%" data-src="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227195844359-978055796.png" class="lazyload">
+<br>
+<img width="80%" data-src="https://img2023.cnblogs.com/blog/1138214/202212/1138214-20221227195956178-1535090952.png" class="lazyload">
+<h3 id="333-杂凑值结果">3.3.3 杂凑值结果</h3>
+<blockquote>
+<p><span class="math inline">\(ABCDEFGH\leftarrow V^{(n)}\)</span></p>
+<p>输出256比特的杂凑值<span class="math inline">\(y=ABCDEFGH\)</span>。</p>
+</blockquote>
+<br>
+<br>
+<br>
+
+</div>
+<div class="clear"></div>
+<div id="blog_post_info_block" role="contentinfo" class="post-meta-container">
+    <div id="blog_post_info"></div>
+    <div class="clear"></div>
+    <div id="post_next_prev"></div>
+</div>
+            </div>
+            <div class="postDesc">posted @ 
+<span id="post-date" data-last-update-days="0.005555555555555556" data-date-updated="2022-12-27 20:11">2022-12-27 20:03</span>&nbsp;
+<a href="https://www.cnblogs.com/11sgXL">书书书书君</a>&nbsp;
+阅读(<span id="post_view_count">6345</span>)&nbsp;
+评论(<span id="post_comment_count">0</span>)&nbsp;
+&nbsp;
+<a href="javascript:void(0)" onclick="AddToWz(17006282);return false;">收藏</a>&nbsp;
+<a href="https://report.cnblogs.com?targetLink=https%3A%2F%2Fwww.cnblogs.com%2F11sgXL%2Fp%2F17006282.html&targetId=17006282&targetType=0" target="_blank">举报</a>
+</div>
+        </div>
+	    
+	    
+    </div><!--end: topics 文章、评论容器-->
+</div>
+<script>
+    var cb_entryId = 17006282, cb_entryCreatedDate = '2022-12-27 20:03', cb_postType = 1, cb_postTitle = 'SM3算法流程';
+    var allowComments = true, cb_blogId = 624396, cb_blogApp = '11sgXL', cb_blogUserGuid = 'd3d3c521-e915-e711-845c-ac853d9f53ac';
+    mermaidRender.render()
+    markdown_highlight()
+    zoomManager.apply("#cnblogs_post_body img:not(.code_img_closed):not(.code_img_opened)");    
+</script>
+<a id="!comments"></a>
+<div id="blog-comments-placeholder"></div>
+<div id="comment_form" class="commentform">
+    <a name="commentform"></a>
+    <div id="divCommentShow"></div>
+    <div id="comment_nav">
+        <div class="comment-nav-right">
+            <span id="span_refresh_tips"></span><a href="#" onclick="return RefreshPage();">刷新页面</a><a href="#top">返回顶部</a>
+        </div>
+    </div>
+    <div id="comment_form_container"></div>
+    <div class="ad_text_commentbox" id="ad_text_under_commentbox"></div>
+        <div id="cnblogs_ch"></div>
+    <div id="opt_under_post"></div>
+        <div id="blog_c1" class="under-post-card below-post-card">
+            <a href="https://ais.cn/u/3Qf22e" rel="nofollow" target="_blank" onclick="countCreativeClicks('C1-艾思科蓝')">
+                <img src="https://img2024.cnblogs.com/blog/35695/202610/35695-20261011145556115-1699157507.webp" onload="countCreativeImpressions('C1-艾思科蓝')" alt="" style="width:300px!important;height:250px!important;min-width:300px!important;max-width:300px!important;" />
+                <span id="c1_impression" style="display:none"></span>
+            </a>
+        </div>
+    <div id="under_post_card1"></div>
+    <div id="related_posts_card"></div>
+    <div id="under_post_card2"></div>
+    <div id="HistoryToday" class="under-post-card below-post-card"></div>
+    <script type="text/javascript">
+        var commentManager = new blogCommentManager();
+        commentManager.renderComments(0);
+        fixPostBody();
+        window.footnoteTipManager.generateFootnoteTips();
+
+            window.tocManager.displayDisableTocTips = false;
+            window.tocManager.generateToc();
+            
+            setTimeout(function() { countViews(cb_blogId, cb_entryId); }, 50);
+            
+            deliverT2();
+            deliverC1C2();
+            loadNewsAndKb();
+            
+            LoadPostCategoriesTags(cb_blogId, cb_entryId);
+            
+            LoadPostInfoBlock(cb_blogId, cb_entryId, cb_blogApp, cb_blogUserGuid);
+            GetPrevNextPost(cb_entryId, cb_blogId, cb_entryCreatedDate, cb_postType);
+            loadOptUnderPost();
+            GetHistoryToday(cb_blogId, cb_blogApp, cb_entryCreatedDate);
+                </script>
+</div>
+
+	</div>
+	</div>
+	<div id="sideBar">
+		<div id="sideBarMain">
+			
+			<div id="blog-calendar" style="display:none"></div><script>loadBlogDefaultCalendar();</script>			
+			<div id="leftcontentcontainer">
+				<div id="blog-sidecolumn"></div>
+					<script>loadBlogSideColumn()</script>
+			</div>			
+		</div>
+	</div>
+	<div class="clear"></div>
+	</div>
+	<div class="clear"></div>
+	<div id="footer">
+		<a href="https://www.cnblogs.com/" id="footer_site_link" class="footer-brand">博客园</a>
+<span class="footer-copyright"> &nbsp;&copy;&nbsp; 2004-2026</span>
+<br /><span class="footer-icp">
+    <a target="_blank" href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=33010602011771"><img src="//assets.cnblogs.com/images/ghs.png" />浙公网安备 33010602011771号</a>
+    <a href="https://beian.miit.gov.cn" target="_blank">浙ICP备2021040463号-3</a>
+</span>
+
+
+
+	</div>
+</div>
+
+
+
+    <div id="page_end_html">
+        <span id="back-to-top"><a rel="nofollow noopener"  rel="nofollow noopener"  href="#top"><img src="https://timgsa.baidu.com/timg?image&amp;quality=80&amp;size=b9999_10000&amp;sec=1606216472616&amp;di=ddd4251739e49df27cef2f95eee6ff00&amp;imgtype=0&amp;src=http%3A%2F%2Fcaracal.moeid.com%2Fc4%2Fc4f6%2Fc4f672df42f9aee5a87d3d2c5064afc4.jpg" style="width: 100px; height: 136px"></a></span>
+    </div>
+
+    <input type="hidden" id="antiforgery_token" value="CfDJ8Pn9bUKjiU5Il6bOWcQWpk18mmrkcqEAkAJK48mmuy81Wxj6HmSqhzKplU3MhQH9_gJqTwjVVQhKdwJ0q10lYGtE-pcnbrzixArNL1yyvVOM2qb-tehdUboIu8h1-ZfVjp_KxpcHdKpzPEWBa7W4izs" />
+    <script defer src="https://hm.baidu.com/hm.js?866c9be12d4a814454792b1fd0fed295"></script>
+<script defer src="https://lf1-cdn-tos.bytegoofy.com/goofy/ttzz/push.js?32d945448dd797af605da9156763de3dc11c9886368d0f917d6388e4fcf5542030632485602430134f60bc55ca391050b680e2741bf7233a8f1da9902314a3fa" id="ttzz"></script>
+</body>
+</html>

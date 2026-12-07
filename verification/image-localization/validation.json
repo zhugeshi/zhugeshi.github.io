@@ -1,0 +1,17 @@
+{
+  "images": 523,
+  "migratedDocuments": 43,
+  "localReferences": 524,
+  "sourceFiles": 70,
+  "originalBytes": 148371865,
+  "webpBytes": 83419956,
+  "reductionPercent": 43.78,
+  "originalDocumentsRestored": true,
+  "imagePathsAndHashesVerified": true,
+  "archiveCrcVerified": true,
+  "archiveFiles": 595,
+  "archiveBytes": 83933941,
+  "archiveSha256": "2e4445b33d0d806cbb211f226a53d1a33f075908664846de23828387d800cdb9",
+  "destination": "D:\\blog\\quartz-local-webp",
+  "archive": "D:\\blog\\quartz-local-webp.zip"
+}

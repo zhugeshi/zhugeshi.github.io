@@ -43,16 +43,14 @@ pyc文件一般由3个部分组成:
 
 ## uncompyle6
 
-适用于python 1.0 - 3.8 版本.建议创建conda虚拟环境之后使用
-使用方法:
+适用于python 1.0 - 3.8 版本.建议创建conda虚拟环境之后使用，使用方法:
 ```bash
 uncompyle6 -o test.py test.pyc
 ```
 
 ## pycdc
 
-适用于python 3.9以及更高版本
-同时存在的pycdas.exe是用于显示python字节码的工具.当pycdc本体无法使用的时候可以使用这个.
+适用于python 3.9以及更高版本，同时存在的pycdas.exe是用于显示python字节码的工具.当pycdc本体无法使用的时候可以使用这个.
 
 ## pylingual
 
@@ -141,6 +139,14 @@ uncompyle6 -o test.py test.pyc
 | **BUILD_SET**   | 创建集合             | `{1, 2}`    |
 | **BUILD_MAP**   | 创建字典             | `{'a': 1}`  |
 | **LOAD_METHOD** | 加载方法（Python3.7+） | `obj.m()`   |
+# 通过 python 库函数得到字节码 
+
+通常需要 marshel 和 dis 模块。用 marshel 解析的时候需要注意去除 pyc 的头节区信息。在较新版本的 pyc 中，节区头大小一般为 16 字节。可以通过 `file.read(16)` 的方式略过。
+
+需要注意的是，dis 和使用 pycdc 的时候，需要使用对应的正确 python 版本，可以通过 uv 选择运行脚本的 python 版本。
+
+![image.png|567](https://cloud-map-bed-1351541725.cos.ap-nanjing.myqcloud.com/pic/20261108232847.png)
+
 # 待补充
 
 - python虚拟环境的搭建
